@@ -1,0 +1,1312 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ぴたどっと v1.0</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f0ebfa;color:#34344b;min-height:100dvh;display:flex;justify-content:center;user-select:none;-webkit-tap-highlight-color:transparent}.game{width:min(100%,570px);padding:14px 18px 18px;text-align:center}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.04em}.tag{font-size:11px;color:#79718e}.progress{display:flex;align-items:center;gap:8px;font-size:11px;color:#706580;margin:0 auto 10px;max-width:340px}.track{height:5px;flex:1;background:#ded5ec;border-radius:8px;overflow:hidden}.track i{display:block;height:100%;background:#8e79bb;transition:width .2s}canvas{width:min(100%, min(54dvh, 490px));height:auto;display:block;margin:0 auto;touch-action:manipulation;cursor:pointer;image-rendering:auto}.tray{background:linear-gradient(#faf6ff,#e1d8f1);border:1px solid #c1aedf;border-radius:22px;box-shadow:inset 0 0 0 4px #f8f5fc,0 2px 0 #d4c6e9;padding:10px 12px;display:grid;grid-template-columns:repeat(18,1fr);gap:4px;margin:12px auto 7px;max-width:490px}.slot{aspect-ratio:1;border:1px solid #e2c6b6;border-radius:7px;background:linear-gradient(#d8b9a8,#fff0e9 65%,#f7e7df);box-shadow:inset 0 2px 3px #b18a7755;position:relative;padding:0;cursor:pointer}.slot.selected{outline:2px solid #9a70dc}.slot .jewel{position:absolute;inset:2px;border-radius:4px;background:linear-gradient(135deg,#ffffffbb 0%,transparent 30%),linear-gradient(145deg,var(--c),var(--c) 52%,#0005 100%);border:1px solid #fff9;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}.tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}button.tool{border:1px solid #cbbde3;background:#faf7ff;border-radius:11px;padding:8px 12px;color:#51436c;font:inherit;font-size:12px;cursor:pointer;box-shadow:0 2px 0 #ddd1ee}button:active{transform:translateY(1px)}#msg{font-size:12px;min-height:34px;display:flex;align-items:center;justify-content:center;color:#635572;margin:4px 0;line-height:1.4}.preview{display:none;position:fixed;inset:0;background:#27203988;align-items:center;justify-content:center;z-index:3}.preview.show{display:flex}.panel{background:#f8f4ff;border-radius:20px;padding:18px;width:min(86vw,340px);box-shadow:0 12px 40px #0003}.panel canvas{width:100%;max-height:55vh;object-fit:contain}.panel h2{font-size:16px;margin:0 0 10px}.panel button{margin-top:10px}.trayinfo{display:flex;justify-content:space-between;max-width:490px;margin:8px auto 0;font-size:11px;color:#706580}.flying{position:fixed;pointer-events:none;z-index:5;border-radius:3px;border:1px solid #fff9;box-shadow:inset 2px 2px 2px #fff8,inset -2px -2px 2px #0005,0 2px 4px #0003;background:linear-gradient(135deg,#fff9,transparent 35%,#0003),var(--c);clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%)}.slot.selected{z-index:1}.slot.pending .jewel{opacity:.23}.slot.pending{outline:1px dashed #a28dbb}.foot{font-size:10px;color:#9288a3;margin-top:10px}@media(max-width:520px){.game{padding:10px 12px}.tray{grid-template-columns:repeat(12,1fr);gap:3px;padding:8px 10px}canvas{width:min(100%, 47dvh, 490px)}.slot{border-radius:5px}.slot .jewel{inset:2px}}@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+.stagebar{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 8px}.stagebar button{min-width:31px;padding:5px 6px;border:1px solid #d0c2e4;border-radius:8px;background:#fbf8ff;color:#635478;font:inherit;font-size:12px;cursor:pointer}.stagebar button.active{background:#8e79bb;color:white;border-color:#8e79bb}.stagebar button.cleared:not(.active){background:#e0eddf;color:#426345}.boardview{position:relative;overflow:hidden;touch-action:none;margin:auto;width:min(100%,54dvh,490px);aspect-ratio:1/1;border-radius:5px;cursor:grab;overscroll-behavior:contain}.boardview.dragging{cursor:grabbing}#board{position:absolute;top:0;left:0;max-width:none;margin:0;touch-action:none;cursor:inherit;transform-origin:0 0}.zoomrow{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;font-size:11px;color:#706580}.zoomrow button{font:inherit;min-width:32px;min-height:28px;border:1px solid #cbbde3;border-radius:7px;background:#faf7ff;color:#51436c;cursor:pointer}.zoomrow #zoomReset{min-width:32px;font-size:16px}.tool:disabled{opacity:.4;cursor:default}.preview{z-index:8}.panel{position:relative;overflow:hidden}.panel.win{box-shadow:0 12px 50px #a388cfaa,0 0 0 4px #fff8;animation:winIn .45s cubic-bezier(.2,.8,.3,1.2)}@keyframes winIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}.wininfo{font-size:13px;color:#716188;margin:10px 0 0}.confetti[hidden]{display:none}.confetti{position:fixed;inset:0;pointer-events:none;z-index:9;width:100vw;height:100dvh;max-width:none}.panel .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#next[hidden]{display:none}.foot{margin-top:6px}@media(max-width:520px){.boardview{width:min(100%,47dvh,490px)}.game{padding:8px 10px}.zoomrow button{min-height:32px}.tray{margin-top:7px}.progress{margin-bottom:6px}}@media(prefers-reduced-motion:reduce){.panel.win{animation:none}}
+
+body{background:radial-gradient(ellipse at 50% 0,#fff9f5 0%,#eee9f8 63%,#e1d9f1 100%);color:#34344b}.tray{background:linear-gradient(160deg,#fffbf9,#dcd4ee);border-color:#c9bcdc;box-shadow:inset 0 0 0 3px #fff8,0 4px 10px #65528818}.slot{background:linear-gradient(#c8b8cd,#f6eef8 78%);border-color:#c5b5ce;box-shadow:inset 0 2px 3px #73618045}.slot .jewel{background:linear-gradient(145deg,#ffffff88,transparent 32%,#17203944),var(--c);border-color:#ffffffa8}.boardview{border-radius:8px}.track i{background:linear-gradient(90deg,#7d91cf,#b58ad0)}
+button.tool.running{background:#8062ba;color:white;border-color:#8062ba} .tools select{font:inherit;font-size:12px;border:1px solid #cbbde3;border-radius:9px;background:#faf7ff;color:#51436c;padding:7px} 
+/* v0.21 mobile-first touch layout */
+:root{color-scheme:light}
+html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{width:100%;overflow-x:hidden;overscroll-behavior-y:auto}
+.game{max-width:560px;width:100%;padding:12px max(12px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button,select{font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.tool,.stagebar button,.zoomrow button{min-height:44px;min-width:44px}
+.tools{gap:8px;flex-wrap:wrap}
+button.tool{font-size:14px;padding:12px 13px}
+.tools select{font-size:16px;min-height:44px;padding:9px 12px}
+.stagebar{gap:5px;margin-bottom:6px}
+.stagebar button{font-size:13px;min-width:42px;min-height:39px;flex:0 0 auto}
+.boardview{width:min(100%,480px);max-width:100%;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+#board{image-rendering:auto;touch-action:none;-webkit-touch-callout:none}
+.tray{max-width:480px;width:100%;gap:3px;padding:9px 9px;grid-template-columns:repeat(12,minmax(0,1fr));margin:9px auto 7px}
+.slot{min-width:0;touch-action:manipulation;border-radius:6px}
+.slot .jewel{inset:2px}
+.trayinfo{max-width:480px;margin:8px auto 0}
+#msg{min-height:18px;margin:4px 0 7px}
+.foot{padding-bottom:5px}
+@media(max-width:600px){
+.game{padding:8px 8px calc(13px + env(safe-area-inset-bottom))}
+header{gap:6px;margin-bottom:5px}
+h1{font-size:14px}
+.tag{font-size:10px}
+.progress{margin-bottom:7px}
+.boardview{width:min(100%,calc(100vw - 16px),470px)}
+.tray{grid-template-columns:repeat(9,minmax(0,1fr));max-width:470px;gap:3px;padding:8px}
+.slot{border-radius:7px}
+.slot .jewel{inset:3px}
+.tools{gap:7px}
+button.tool{min-height:44px;font-size:14px}
+.trayinfo{margin-top:5px}
+}
+@media(max-width:359px){
+.stagebar{gap:3px}.stagebar button{min-width:39px;min-height:39px}
+.tray{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(min-width:601px) and (max-height:500px){.boardview{width:min(100%,70vh,450px)}}
+
+/* Preserve original square-bead appearance in the tray as well. */
+.slot .jewel{clip-path:none;border-radius:22%;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 2px #1e183636}
+@media(max-width:600px){
+  .game{padding:7px 9px calc(9px + env(safe-area-inset-bottom))}
+  .stagebar{gap:4px;flex-wrap:nowrap;max-width:100%}
+  .stagebar button{flex:1 1 0;min-width:0!important;min-height:32px!important;padding:4px 0;font-size:12px}
+  .boardview{width:min(100%,44dvh,465px)!important}
+  canvas#board{image-rendering:auto}
+  .tray{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px;padding:7px;margin:6px auto 5px}
+  .trayinfo{margin:5px auto 0}
+  .slot .jewel{inset:2px!important}
+  .tools{gap:5px}
+  button.tool,.tools select{min-height:39px;font-size:13px;padding:8px 10px}
+  #msg{min-height:16px;margin:2px 0 5px}
+  .foot{margin:4px 0}
+  header{margin-bottom:3px}
+  .progress{margin-bottom:5px}
+}
+@media(max-width:359px){.tray{grid-template-columns:repeat(12,minmax(0,1fr))!important}.stagebar button{font-size:11px}}
+@media(max-width:600px) and (max-height:740px){.boardview{width:min(100%,41dvh)!important}}
+
+
+/* v0.24: compact controls at the top right; no counter/labels in the play area. */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;min-height:42px}
+.header-left{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-width:0;flex:1}
+.header-left .tag{font-size:10px;letter-spacing:.055em;white-space:nowrap}
+header h1{font-size:15px;white-space:nowrap}
+.header-tools{display:flex;flex-shrink:0;gap:5px;justify-content:flex-end;align-items:center}
+.header-tools button.tool{min-width:0;min-height:36px;padding:7px 8px;font-size:11px;white-space:nowrap;border-radius:9px}
+#moves{display:none!important}
+.progress{max-width:480px;gap:8px;margin-bottom:8px}
+.trayinfo{display:none!important}
+.tray{margin-top:8px}
+@media(max-width:380px){.header-tools{gap:3px}.header-tools button.tool{font-size:10px;min-height:35px;padding:6px 6px}.header-left .tag{font-size:9px}header h1{font-size:13px}}
+
+/* v0.27: power items; separate from the original sound/zoom/reset controls */
+.item-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px auto 3px;max-width:480px}
+.item-button{min-width:0;min-height:46px;padding:8px 7px;border:1px solid #bfaedc;border-radius:12px;background:linear-gradient(170deg,#fff,#f0e8fd);color:#51436c;box-shadow:0 2px 0 #d8cbea;font:600 13px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.item-button.running,.item-button[aria-pressed="true"]{background:#8163bd;color:white;border-color:#8163bd;box-shadow:0 2px 0 #6c4da8}
+.item-button:disabled{opacity:.4;cursor:default}
+.item-options{max-width:480px;display:flex;justify-content:center;align-items:center;gap:8px;margin:5px auto 7px;font-size:11px;color:#74658c}
+.item-options select{min-height:34px;border-radius:8px;border:1px solid #cab9df;background:#fffaff;color:#5c4b71;padding:4px 10px;font-size:13px}
+.item-options .trial{margin-left:auto;font-size:10px;color:#857891}
+.item-palette{max-width:480px;margin:8px auto 10px;padding:10px;background:#fffaff;border:1px solid #c5b3de;border-radius:15px;text-align:left;box-shadow:0 5px 12px #3d245419}
+.item-palette[hidden]{display:none!important}
+.palette-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+.palette-head button{background:transparent;border:none;color:#625271;font-size:22px;line-height:1;min-width:32px;min-height:32px;cursor:pointer}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px}
+.palette-choice{min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center;padding:5px 2px;border:1px solid #d8cce5;border-radius:10px;background:#fff;cursor:pointer;color:#493c5e;font-size:11px}
+.palette-choice b{width:23px;height:23px;border-radius:6px;border:2px solid #ffffffd9;box-shadow:0 0 0 1px #6c6080,inset 2px 2px 2px #ffffff6b}
+.palette-choice span{font-size:10px;color:#7f7290}
+@media(max-width:380px){.item-bar{gap:5px}.item-button{font-size:12px;min-height:43px;padding:7px 3px}.item-options .trial{font-size:9px}}
+
+/* v0.28: four large icon-only item buttons in one centered row */
+.item-bar{display:flex!important;justify-content:center;align-items:center;flex-wrap:nowrap;gap:clamp(8px,3.0vw,14px);margin:10px auto 10px;max-width:480px;width:100%}
+.item-button{display:grid;place-items:center;flex:0 1 64px;width:clamp(56px,15vw,64px);min-width:52px;min-height:60px;height:60px;padding:8px;border-radius:14px;background:linear-gradient(175deg,#fffefd,#f0eafb);box-shadow:inset 0 1px 0 #fff,0 3px 0 #d8cbea;position:relative}
+.item-button .item-icon{display:block;width:39px;height:39px;overflow:visible;pointer-events:none}
+.item-button:focus-visible{outline:3px solid #7062ba;outline-offset:3px}
+.item-button.running,.item-button[aria-pressed="true"]{background:linear-gradient(155deg,#8b73c2,#6d55a7);color:#fff;border-color:#6c4da8;box-shadow:0 3px 0 #59438c}
+.item-button.running .ico-auto-ring,.item-button[aria-pressed="true"] .ico-auto-ring{stroke:#ffffff}
+.item-button.running .ico-auto-pause{display:block}
+.item-button.running .ico-auto-play{display:none}
+.ico-auto-ring{stroke:#7452bb;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ico-auto-play{fill:#7452bb;stroke:#7452bb;stroke-width:1;stroke-linejoin:round}
+.ico-auto-pause{display:none;fill:#fff}
+@media(max-width:360px){.item-bar{gap:8px}.item-button{height:56px;min-height:56px;flex-basis:58px}.item-button .item-icon{width:35px;height:35px}}
+
+/* v0.31: exactly the same space for items; eight icons scroll sideways, not downward. */
+.game{position:relative}
+.item-bar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;justify-content:safe center!important;align-items:center;gap:8px;height:60px;margin:10px auto 10px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#c8b8e5 transparent;-webkit-overflow-scrolling:touch}
+.item-bar .item-button{flex:0 0 60px!important;width:60px!important;min-width:60px!important;height:60px;min-height:60px;scroll-snap-align:center}
+/* Popovers overlay the header/top region and never change document flow. */
+.item-palette{position:absolute!important;z-index:20;top:auto!important;bottom:auto!important;left:50%;transform:translateX(-50%);width:min(93vw,455px);max-width:none;max-height:min(24dvh,175px);overflow-y:auto;margin:0!important;padding:9px;background:#fffaff;border:2px solid #baa0db;box-shadow:0 12px 45px #38264b55;border-radius:16px}
+.item-palette[hidden]{display:none!important}
+.item-palette.compact{max-height:112px;width:min(92vw,375px)}
+.item-palette .palette-head{margin-bottom:6px;gap:7px}
+.item-palette .palette-head strong{font-size:13px;line-height:1.4}
+.item-palette .palette-hint{font-size:12px;line-height:1.5;color:#625576;margin:3px 0 7px}
+.item-palette .palette-grid{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
+.item-palette .mode-options{display:flex;gap:7px;justify-content:center}
+.item-palette .mode-options button{min-height:34px;border:1px solid #c5b2df;background:#fff;border-radius:9px;padding:6px 13px;color:#5d4b78;font:600 12px system-ui;cursor:pointer}
+.item-palette .mode-options button.active{background:#846ac0;color:#fff}
+.item-palette .palette-error{font-size:11px;color:#a4345e;margin:6px 0 0}
+@media(max-width:600px){.item-bar{height:60px!important;margin:10px auto 10px!important;gap:7px}.item-bar .item-button{flex-basis:58px!important;width:58px!important;min-width:58px!important;height:58px;min-height:58px}.item-palette{max-height:154px}}
+
+/* Seven tools are all visible in one centered row, including on narrow phones. */
+.item-bar{display:flex!important;justify-content:center!important;overflow-x:visible!important;gap:clamp(2px,.75vw,7px)!important;scroll-snap-type:none!important}
+.item-bar .item-button{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:60px!important;height:60px!important;min-height:60px!important;padding:5px!important}
+.item-bar .item-icon{width:clamp(27px,8.5vw,38px)!important;height:clamp(27px,8.5vw,38px)!important}
+@media(max-width:600px){.item-bar{gap:3px!important}.item-bar .item-button{min-width:0!important;width:auto!important;flex:1 1 0!important;height:58px!important;min-height:58px!important}}
+/* v0.32: game symbols only; helper copy remains available to screen readers. */
+.tag,.foot,#training,#moves,#pct{display:none!important}
+#msg{position:absolute!important;width:1px;height:1px;padding:0;margin:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.header-left{flex:0 0 auto}header h1{font-size:18px;font-weight:750}
+.icon-header{display:grid;place-items:center;min-width:37px!important;width:37px;height:37px;min-height:37px!important;padding:7px!important}
+.icon-header svg{width:21px;height:21px}.icon-header.muted .sound-wave{display:none}.icon-header.muted{opacity:.5}
+.item-button{position:relative}
+.item-stock{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:3px;pointer-events:none}
+.item-stock i{width:4px;height:4px;border-radius:50%;background:#8d71c5;opacity:.23}.item-stock i.left{opacity:1;background:#6751af}
+.item-button.running .item-stock i.left{background:#fff}
+.item-button.exhausted{opacity:.40}
+.item-palette{display:block;min-height:54px;overflow:auto;overscroll-behavior:contain}
+.item-palette .palette-head{display:flex;align-items:center;justify-content:flex-end;margin:0!important;min-height:22px}
+.item-palette .palette-head strong{display:none}
+.item-palette .palette-grid{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:2px 0 5px}
+.item-palette .palette-choice{flex:0 0 auto;display:grid;place-items:center;min-width:36px!important;width:36px!important;height:36px!important;min-height:36px!important;padding:3px!important;border:1px solid #c8b7dd;border-radius:8px;background:#fff}
+.item-palette .palette-choice b{display:block;width:26px;height:26px;border-radius:6px;border:1px solid #32284244;box-shadow:inset 2px 2px 0 #fff5}
+.item-palette .palette-choice span{display:none!important}
+.item-palette .mode-options{margin:0!important;gap:10px}
+.item-palette .mode-options button{display:grid;place-items:center;min-width:48px;min-height:37px;font-size:20px}
+.item-palette .palette-hint{display:none}
+.tray .slot.column-preview{outline:2px solid #9666cc;outline-offset:-2px;background:#dac2fa}
+#modalTitle{font-size:30px}.wininfo{display:none!important}
+@media(max-width:600px){.item-palette{max-height:145px}.item-palette .palette-choice{width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important}.item-palette .palette-choice b{width:25px;height:25px}}
+
+/* v0.33: no per-stage stock limits. Keep the row position and all art layout. */
+.item-bar .item-button.armed{background:#e8def7!important;border-color:#8267b4!important;box-shadow:inset 0 0 0 1px #a48bc7!important}
+.item-stock{display:none!important}
+.item-button.exhausted{opacity:1}
+/* Palette is an overlay anchored immediately above the tool row, sized to content. */
+.item-palette{width:max-content!important;min-width:0!important;max-width:min(calc(100vw - 20px),360px)!important;max-height:min(18dvh,116px)!important;min-height:0!important;padding:4px 6px!important;border-radius:10px!important;border-width:1px!important;box-shadow:0 4px 13px #38264b33!important;overflow-y:auto!important}
+.item-palette .palette-head{position:absolute;right:2px;top:2px;min-height:0!important;height:16px;z-index:1}
+.item-palette .palette-head button{font-size:17px!important;line-height:16px!important;min-width:17px!important;min-height:17px!important;width:17px!important;height:17px!important;padding:0!important}
+.item-palette .palette-grid{padding:1px 18px 1px 0!important;gap:3px!important;justify-content:center!important}
+.item-palette .palette-choice{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;padding:2px!important;border-radius:6px!important}
+.item-palette .palette-choice b{width:23px!important;height:23px!important;border-radius:4px!important}
+.item-palette .mode-options{gap:4px!important}
+.item-palette .mode-options button{min-width:38px!important;min-height:30px!important;padding:2px 8px!important;font-size:18px!important}
+@media(max-width:600px){.item-palette{max-width:min(calc(100vw - 16px),320px)!important;max-height:min(16dvh,102px)!important}}
+
+/* v0.36: the expanded board is BACKGROUND, controls retain the foreground. */
+.game{position:relative;isolation:isolate}
+.game>header,.game>.progress,.game>.stagebar,.game>#training,.game>.tray,.game>#msg,.game>.item-bar,.game>.item-palette,.game>.foot{position:relative;z-index:4}
+.boardview{z-index:1}
+.boardview.zoom-expanded{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;background:#eae2f4;z-index:0!important;border-radius:0!important;box-shadow:none;overflow:hidden!important}
+body.board-zoomed{overflow-x:hidden;overflow-y:auto;touch-action:auto}
+#boardPlaceholder{display:none;pointer-events:none}
+#boardPlaceholder.active{display:block}
+/* The regular toolbar already provides a reset control. Do not cover it. */
+#zoomExit,.boardview.zoom-expanded #zoomExit{display:none!important}
+body.board-zoomed header,body.board-zoomed .progress,body.board-zoomed .stagebar,body.board-zoomed .tray,body.board-zoomed .item-bar,body.board-zoomed .item-palette{z-index:6}
+body.board-zoomed .tray{background:linear-gradient(160deg,#fffbf9f5,#dcd4eef5)}
+body.board-zoomed .item-bar{background:#f1ebf8df;border-radius:13px}
+/* Clear feedback: bold, legible and usable without language knowledge. */
+.preview{background:#1f1836b8!important;backdrop-filter:blur(4px)}
+.preview .panel.win{max-width:min(90vw,430px);background:linear-gradient(155deg,#fffefd,#f2e8ff);border:2px solid #fff;border-radius:27px;box-shadow:0 18px 65px #1e123b80,0 0 0 5px #e7d7fa80!important;padding:20px 18px 18px;overflow:visible}
+.win-hero{height:85px;position:relative;display:flex;justify-content:center;align-items:center;margin:-7px auto -2px}
+.win-tick{width:71px;height:71px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#7cddc3,#35b58e);color:#fff;box-shadow:0 0 0 7px #e2fff4,0 5px 16px #219b7a55;font-size:49px;font-weight:800}
+.win-ray{position:absolute;color:#ffcd45;text-shadow:0 0 6px #eac15f}
+.win-ray.r1{font-size:27px;left:22%;top:0}.win-ray.r2{font-size:35px;right:22%;top:7px}.win-ray.r3{font-size:19px;right:16%;bottom:1px}
+#modalTitle{font-size:29px!important;font-weight:900;letter-spacing:.10em;color:#5b3e91;text-shadow:0 1px #fff;margin:10px auto!important}
+.panel.win #target{max-height:min(42dvh,330px);width:auto;max-width:100%;object-fit:contain;image-rendering:pixelated;margin:9px auto 17px;border:4px solid #e5d6f4;border-radius:12px;box-shadow:0 4px 14px #5b467d2b}
+.panel.win .actions button{min-width:60px;min-height:48px;padding:8px 15px;font-size:26px;border-radius:14px}
+.panel.win #next{background:#8165c6;color:white;border-color:#8165c6;box-shadow:0 3px 0 #5e4898}
+@media(prefers-reduced-motion:no-preference){.panel.win .win-tick{animation:cp34-tick .55s cubic-bezier(.18,1.5,.3,1) both}@keyframes cp34-tick{from{transform:scale(.65) rotate(-16deg);opacity:.3}to{transform:scale(1) rotate(0);opacity:1}}}
+
+/* v0.36: DOT STUDIO-style free canvas panning and cursor-anchored zoom.
+   The game header, tools and tray stay OVER the viewport. */
+.boardview.zoom-expanded{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;z-index:0!important;overflow:hidden!important;touch-action:none!important;cursor:grab}
+.boardview.zoom-expanded.dragging{cursor:grabbing}
+body.board-zoomed{overscroll-behavior:contain}
+body.board-zoomed .game>header,body.board-zoomed .game>.progress,body.board-zoomed .game>.stagebar,body.board-zoomed .game>.tray,body.board-zoomed .game>.item-bar,body.board-zoomed .game>.item-palette,body.board-zoomed .game>#msg{position:relative;z-index:6}
+
+/* v0.38: scrolling and canvas manipulation coexist. */
+html,body{height:auto;min-height:100%;overscroll-behavior-y:auto!important;overflow-y:auto!important}
+body.board-zoomed{overscroll-behavior-y:auto!important;overflow-y:auto!important}
+/* One-finger vertical swipes scroll the page; horizontal drag pans the board;
+   two fingers pinch/pan via the existing pointer gesture handlers. */
+.boardview,.boardview.zoom-expanded,#board,.boardview.zoom-expanded #board{
+  touch-action:pan-y!important;
+  overscroll-behavior-y:auto!important;
+}
+/* A narrower 12-column tray saves height without changing tray capacity. */
+.tray{width:min(100%,358px)!important;max-width:358px!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  gap:2px!important;padding:5px 7px!important;margin-top:5px!important;margin-bottom:4px!important;
+  border-radius:17px!important;
+}
+.slot{aspect-ratio:1!important;border-radius:5px!important;min-width:0!important}
+.tray .slot .jewel{inset:1.5px!important}
+/* The five remaining icons stay centered on one row. */
+.item-bar{justify-content:center!important;gap:clamp(4px,1.9vw,12px)!important;height:58px!important;margin:8px auto 9px!important}
+.item-bar .item-button{flex:0 1 58px!important;max-width:58px!important;min-width:48px!important;height:56px!important;min-height:56px!important}
+/* Compact tool-specific popover, placed immediately above its own icon. */
+.item-palette{transform:none!important;right:auto!important;bottom:auto!important;
+  max-width:min(330px,calc(100vw - 16px))!important;
+  overflow-y:auto!important;
+}
+@media(max-width:360px){.tray{width:min(100%,calc(100vw - 18px))!important}.item-bar .item-button{min-width:44px!important}}
+
+/* ぴたどっと v1.0: splash requires a start action, without stage selection. */
+.splash-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:radial-gradient(circle at 50% 35%,#fefafd 0,#eee5ff 53%,#cfc0ed 100%)}
+.splash-screen[hidden]{display:none!important}
+.splash-inner{width:min(94vw,430px);display:flex;align-items:center;flex-direction:column;gap:24px}
+.splash-gem{width:132px;height:132px;display:grid;place-items:center;border-radius:30px;background:#fff9;
+  box-shadow:0 16px 40px #6b52a044, inset 0 0 0 2px #e7d7ff}
+.splash-gem svg{width:105px;height:105px;image-rendering:pixelated}
+.splash-title{font-size:clamp(28px,9vw,42px);font-weight:900;letter-spacing:.04em;color:#634b91;text-shadow:0 2px #fff}
+.splash-version{font-size:13px;letter-spacing:.2em;font-weight:700;color:#7b70a0;margin-top:-21px}
+.splash-start{min-width:210px;min-height:68px;padding:10px 24px;border:0;border-radius:20px;
+  display:flex;justify-content:center;align-items:center;gap:14px;background:#8063c5;color:#fff;
+  font-size:23px;font-weight:800;letter-spacing:.14em;cursor:pointer;
+  box-shadow:0 8px 0 #5c4792,0 12px 25px #6550a056;touch-action:manipulation}
+.splash-start:disabled{opacity:.5;cursor:wait}.splash-start svg{width:24px;height:24px}
+.splash-start:active{transform:translateY(3px);box-shadow:0 5px 0 #5c4792}
+.header-tools .dev-control{color:#64459c;border-color:#a994ce;background:#e7ddfb}
+.header-tools .dev-control.running{color:white;background:#7752b8;border-color:#63449d}
+.header-tools .dev-control svg{width:22px;height:22px}
+/* Stage order is sequential. Keep other header controls fully accessible. */
+@media(max-width:350px){.header-tools{gap:3px}.header-tools .icon-header{padding:5px!important;min-width:31px!important}}
+</style></head><body>
+<div class="splash-screen" id="splash" role="dialog" aria-modal="true" aria-label="ゲームスタート"><div class="splash-inner">
+<div class="splash-gem" aria-hidden="true"><svg viewBox="0 0 100 100" shape-rendering="crispEdges"><path fill="#31234e" d="M26 7h48v10h12v55H74v12H26V72H14V17h12z"/><path fill="#ff77a9" d="M26 17h48v10h12v38H74v12H26V65H14V27h12z"/><path fill="#ff438b" d="M26 30h48v35H64v12H36V65H26z"/><path fill="#fff" d="M30 27h15v9H30zM30 36h8v8h-8z"/></svg></div>
+<div class="splash-title">ぴたどっと</div><div class="splash-version">v1.0</div>
+<button id="splashStart" class="splash-start" type="button" disabled aria-label="ゲームスタート"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3 21 12 6 21z"/></svg> START</button>
+</div></div>
+<main class="game"><header><div class="header-left"><span class="tag"></span><h1 id="level">1</h1></div><span id="moves" aria-hidden="true"></span><div class="header-tools"><button class="tool icon-header dev-control" type="button" id="devAutoAll" title="開発者：全ステージを自動でプレイ／停止" aria-label="開発者用：全ステージ自動プレイ" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7-2 5 2 5M20 7l2 5-2 5M8 5l-2 14"/><path d="m12 7 7 5-7 5z" fill="currentColor" stroke="none"/></svg></button><button class="tool icon-header" id="sound" aria-label="音のオン・オフ" title="音のオン・オフ" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-wave" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg></button><button class="tool icon-header" id="zoomReset" aria-label="拡縮リセット" title="拡縮リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6M12 9v6"/></svg></button><button class="tool icon-header" id="reset" aria-label="リセット" title="リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 6"/><path d="M4 4v7h7"/></svg></button></div></header><div class="progress" aria-label="進捗"><div class="track"><i id="bar"></i></div><span id="pct">0%</span></div><div id="training" style="font-size:12px;color:#65577c;line-height:1.5;margin:6px auto 8px;max-width:380px"></div><div class="boardview" id="boardview"><button type="button" id="zoomExit" aria-label="拡縮リセット" title="拡縮リセット">⤢</button><canvas id="board" aria-label="パズル盤面"></canvas></div><div class="tray" id="tray" aria-label="一時保管トレー"></div><div id="msg" role="status"></div><div class="item-bar" id="itemBar" aria-label="お助けアイテム">
+<!-- Automatic solve / cancel: circular action surrounding a play triangle -->
+<button type="button" class="item-button" id="autoStart" aria-label="オートプレイを開始" aria-pressed="false" title="オート：最大48マスを正解配置（トレー経由あり）">
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="ico-auto-ring" d="M11 15a16 16 0 1 1-2 21"/><path class="ico-auto-ring" d="M5 12h10v10"/><path class="ico-auto-ring" d="m5 12 10 10" opacity="0"/><path class="ico-auto-play" d="m20 16 13 8-13 8z"/><g class="ico-auto-pause"><rect x="18" y="16" width="5" height="16" rx="1.7"/><rect x="27" y="16" width="5" height="16" rx="1.7"/></g></svg>
+</button>
+<!-- Single-color gem with large check mark -->
+<button type="button" class="item-button" id="itemColor" aria-label="カラークリア" title="指定色の未完成マスを最大24個修復">
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M13 9h21l8 10-17 19L5 19z" fill="#e6c8fb" stroke="#674a9a" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 9 18 19 25 38 32 19 34 9" fill="none" stroke="#a075d2" stroke-width="1.7"/><path d="M5 19h37" stroke="#a075d2" stroke-width="1.7"/><circle cx="36.5" cy="34.5" r="10" fill="#3abf93" stroke="#fff" stroke-width="2"/><path d="m31.5 34.5 3.1 3.1 6.2-7.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<!-- Traditional red/blue horseshoe magnet pulling small gems -->
+
+<!-- Gems being lifted out of a tray: upward release action -->
+
+<!-- Line finish: bright solved row across grid -->
+<button type="button" class="item-button" id="itemLine" aria-label="ラインフィニッシュ" title="ラインフィニッシュ：選択した縦または横の1列をすべて修復">
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="4" fill="#e9e6f8" stroke="#7c67ac" stroke-width="2"/><path d="M17 8v32M29 8v32M5 18h38M5 29h38" stroke="#8f85b6" stroke-width="1.5"/><path d="M5 18h38v11H5z" fill="#83d8a9"/><path d="M17 18v11M29 18v11" stroke="#fff" stroke-width="1.5"/><path d="m31 24 4 4 7-9" fill="none" stroke="#237a55" stroke-width="3.4" stroke-linecap="round"/></svg>
+</button>
+<!-- Area repair: center patch in a local grid -->
+<button type="button" class="item-button" id="itemArea" aria-label="エリアリペア" title="エリアリペア：5×5範囲の未完成マスを最大25個修復">
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="4" fill="#edf3ff" stroke="#7e75b4" stroke-width="2"/><path d="M12.6 5v38M20.2 5v38M27.8 5v38M35.4 5v38M5 12.6h38M5 20.2h38M5 27.8h38M5 35.4h38" stroke="#98aed3" stroke-width="1"/><path d="M13 13h22v22H13z" fill="#a0e3cf"/><path d="M21 14h6v19h-6zM14 21h19v6H14z" fill="#30b88d"/><circle cx="24" cy="24" r="4" fill="#fff"/></svg>
+</button>
+<!-- Cluster exchange: two color groups with crossing arrows -->
+<button type="button" class="item-button" id="itemSwap" aria-label="クラスターシフト" title="クラスターシフト：最大24石を正解マスへ移動">
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true"><g fill="#f28cab" stroke="#ac6188" stroke-width="1.5"><rect x="5" y="9" width="10" height="10" rx="2"/><rect x="14" y="9" width="10" height="10" rx="2"/><rect x="5" y="18" width="10" height="10" rx="2"/></g><g fill="#64c8df" stroke="#428fa8" stroke-width="1.5"><rect x="28" y="21" width="10" height="10" rx="2"/><rect x="37" y="21" width="8" height="10" rx="2"/><rect x="28" y="30" width="10" height="10" rx="2"/></g><path d="M25 7q15 0 15 9m-4-3 4 4 3-5M23 41Q8 41 8 31m-3 4 3-5 4 4" fill="none" stroke="#6d5eae" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>
+<div class="item-palette" id="itemPalette" hidden aria-label="アイテムの選択"><div class="palette-head"><strong id="paletteTitle" aria-hidden="true"></strong><button type="button" id="paletteClose" aria-label="閉じる">×</button></div><div class="palette-grid" id="paletteGrid"></div></div><div class="foot" id="foot"></div></main><div class="preview" id="modal"><div class="panel"><div class="win-hero" aria-hidden="true"><span class="win-ray r1">✦</span><span class="win-ray r2">✧</span><span class="win-ray r3">✦</span><span class="win-tick">✓</span></div><h2 id="modalTitle" aria-label="ステージクリア">CLEAR!</h2><canvas id="target"></canvas><div class="wininfo" id="wininfo" hidden></div><div class="actions"><button class="tool icon-header" id="close" aria-label="閉じる" hidden>×</button><button class="tool icon-header" id="next" aria-label="次のレベル" hidden>▶</button></div></div></div><script>
+ 'use strict';const S=16,TRAY_SIZE=72,C={"K":"#28213e","H":"#ff4d95","R":"#ff88b9","L":"#ffc2dc","W":"#fff9f3","Y":"#ffda39","O":"#ff952b","A":"#d85c24","B":"#43b7f3","U":"#2784d6","C":"#9bebfc","G":"#65d74c","N":"#269f49","E":"#f9d8ae","D":"#86502f","Q":"#ee4957","S":"#a876e7","V":"#424269"};
+const LEVELS=[{"name":"ハートクリスタル","w":8,"h":8,"bg":"#ffeaf3"},{"name":"トロピカルフィッシュ","w":20,"h":20,"bg":"#b4f0ff"},{"name":"フラワー","w":22,"h":22,"bg":"#edffe5"},{"name":"ペンギン","w":24,"h":24,"bg":"#dcdfff"},{"name":"オレンジ","w":25,"h":25,"bg":"#fff1cb"},{"name":"アヒル","w":30,"h":30,"bg":"#c6efff"},{"name":"キノコ","w":30,"h":30,"bg":"#e8ffdc"},{"name":"クリームソーダ","w":32,"h":32,"bg":"#c9fdff"},{"name":"ロケット","w":34,"h":34,"bg":"#9ebdff"},{"name":"おとぎの城","w":36,"h":36,"bg":"#ffddeb"}];let level=0,W=24,H=26,n=W*H,art=[],target=[],cells=[],initial=[],board=[],tray=[],sel=null,history=[],moves=0,done=false;const idx=(x,y)=>y*W+x;const PIXEL_ART=[["........","..KK.KK.",".KWHHHK.",".KHHHHK.",".KHHHRK.","..KHRK..","...KK...","........"],["....................","....................","..........K.........",".........KKK........","........KKOK........","......KKOOOOK....KKK","....KKOOWWOOOK..KKKK","...KKOOOWWOWWKKKKOO.","...KOOOOWWOWWOKKOOO.","..KOKOOOWWOWWOOKOOK.","..KOOOOOWWOWWOOKOOK.","..KOOOOOWWOWWOOKOOK.","...KOROOWWOWWOKKOOOK","...KKOOOWWOWWKK.KKKK","....KKOOWWKKKK...K..","......KKKKOKK.......",".........KKK........","..........K.........","....................","...................."],["......................","......................","..........KKK.........","........KKHHHKK.......","........RRRRHHK.......",".......KRRRRHHHK......",".......KHHHHHHHK......",".....KKKHHHHHHHKKK....","...KKHHHKKKKKKKHHHKK..","...KRRHHHKYYYKHHRRRK..","..KHRRHHKYYYYYKHRRRHK.","..KHRRHHKYYYYYKHHHHHK.","..KHHHHKKYYYYYKKKHHHK.","...KHHKHHKYYYKHHHKHK..","...KKKHHRRKKKRRRHHKK..",".....KHHRRRHHRRRHHK...","......KHHHHKHHHHHK....",".......KKKKKKKKKK.....",".....KKKKKKNKKKKKK....","....KKGGGKKNKKGGGKK...","....KGGGGGKNKGGGGGK...",".....KGGGKKNKKGGGK...."],["........................","........................","..........KKKKK.........","........KKVVVVVKK.......",".......KKVVVVVVVKK......","......KKVVVWWWVVVKK.....",".....KKVVWWWWWWWVVKK....",".....KVVVWWWWWWWVVVK....",".....KVVWWWWWWWWWVVK....","....KVVVWWWWWWWWWVVVK...","....KVVVWKWWWWWKWVVVK...","....KVVWWKWWWWWKWWVVK...","....KVVWWKWWWWWKWWVVK...","....KVVWWWWAWYWWWWVVK...","...KKVVWWWWOOOOWWWVVKK..","..KBBKVWRWWOOOOWRWVKBBK.","..KBBKVVWWWWWWWWWVVKBBK.","..KBBKKVWWWWWWWWWVKKBBK.","...KBBKKVWWWWWWWVKKBBK..","....KKKKKVVWWWVVKKKKK...","......KOKKVVVVVKKOK.....","......KOOOKKKKKOOOK.....","......KKKKKK.KKKKKK.....","........................"],[".........................",".................KKKK....","...............KKGGGGKK..",".............KKKGGGGNGKK.",".............KKGGGNNGGGK.",".............KKGGNGGGGGK.",".........KKKKKKKNGGGGGKK.",".......KKOOOOOOOKKGGGKK..",".....KKWWYYOOOOOOOKKK....","....KKWYYYYYOOOOOOOKK....","....KYYYYYYYYOOOOOOOK....","...KOOYYYYYYOOOOOOOOOK...","..KKOOOYYYYOOOOOOOOOOKK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KKOOOOOOOOOOAOOOOOOKK..","...KOOOOOOOOOOOAAOOOOK...","....KOOOOOOOOOAAAAOOK....","....KKOOOOOOOOOAAOOKK....",".....KKOOOOOOOOOOOKK.....",".......KKOOOOOOOKK.......",".........KKKKKKK.........","........................."],["..............................","..............................","..............KKKK............","............KKYYYYKK..........","...........KYYYYYYYYK.........","..........KYYYYYYYYYYK........",".........KYYYYYYYYYYYYK.......",".........KYYYYYYYYYYYYK.......","........KYYYYYYYYYYYYYYK......","........KYYYYYYYYYYYYYYK......","........KYYYYYYYYYYYYYYK......","........KYYYKKYYYYYYKKYK......","........KYYYKKYYYYYYKKYK......","........KYYYKKYYYYYYKKYK......","........KKYYYYYYYYYYYYK.......",".......KKRRRRYKOOOOOKRRRR...K.","......KYYRRRRYKOOOOOKRRRR.KKK.",".....KYYKKKKKYKOAAAOKYYYKKKYK.","....KYKKYYYYYKKKKKKKKYYYYKYYK.","....KKKYYYYYYYKKKKYYYYYYYKYYK.","....KKYYYYYYYYYKYYYYYYYYYKYYK.","....KKKYYYYYYYKKYYYYYYYYYKYYK.",".....KKKYYYYYKKYYYYYYYYYKYYYK.","......KYKKKKKYYYYYYYYYYKKKKKK.",".......KKYYYYYYYYYYYYKKK......","........KKKYYYYYYYYKKKK.......","..........KKKKKKKKKOOOK.......","..........KOOOK...KOOOK.......","..........KKKKK...KKKKK.......",".............................."],["..............................","..............................","..............................","............KKKKKKK...........",".........KKKHHHHHHHKKK........",".......KKHHHHHHHHHHHHHKK......","......KHHHHHHHHWWHHHHHHHK.....",".....KHHHHHHHHWWWWHHHHHHHK....","....KHHHHHHHHWWWWWWHHHHHHHK...","....KHHHWWHHHWWWWWWHHHHHHHK...","...KHHHWWWWHHHWWWWHHHWWWHHHK..","...KHHWWWWWWHHHWWHHHWWWWWHHK..","...KHHWWWWWWHHHHHHHHWWWWWHHK..","...KHHHWWWWHHHHHHHHHWWWWWHHK..","....KHHHWWHHHHHHHHHHHWWWHHK...","....KHHHHHHHHHHHHHHHHHHHHHK...",".....KHHHHHHHHHHHHHHHHHHHK....","......KHHHHHHHHHHHHHHHHHK.....",".......KKHHKKKKKKKKKHHKK......",".........KKKEEEEEEEKKK........","...........KEEEEEEEK..........","...........KEKEEEKEK..........","...........KEKEEEKEK..........","...........KREEEEERK..........","...........KEEKEKEEK..........","...........KEEEKEEEK..........","...........KEEEEEEEK..........","...........KKKKKKKKK..........","..............................",".............................."],[".....................DD.........","..................KQQDD.........",".................KQRQDD.........","...............KKKQQQQK...KKH...","..............KWWKKQQKK...KKH...","............KKKWWWKKKK...KKH....","...........KKWWKKKKKK....KKH....","...........KWWWWWWWWKK...KKH....",".........KKKWWWWWWWWKWKKKKH.....",".........KWKKWWWWWWKKWWKKKH.....",".........KKWKKWWWWKKWWKKKHK.....","...........KKWKKKKWWKK.KKH......",".......KBCCCCKKKKKKKCCCKKK......",".......KBBBBBBBBBBBBBBBBBK......",".......KKKKKKKKKKKKKKKKKKK......","........KKGCGGGGGGGGGGGKK.......",".........KGCGGGGGGWGGGGK........",".........KGCGGGGGGGGGGGK........",".........KGCGGWGGGGGGGGK........",".........KKCGGGGGGGGGGKK........",".........KKCGGGGGGGWGGKK........",".........KKCGGGGGGGGGGKK........","..........KCGGGGGGGGGGK.........","..........KGGGGGGGGGGGK.........","..........KGGGGGGGGGGGK.........","..........KKKKKKKKKKKKK.........","..............KBBK..............","..............KBBK..............","..............KBBK..............","..........KBBBBBBBBBBK..........","..........KBBBBBBBBBBK..........","..........KKKKKKKKKKKK.........."],["..................................","..................................","................K.................","...............KHK................","...............HHHK...............","..............KHHHKK..............",".............KHHHHHKK.............",".............KHHHHHHK.............","............KHHHHHHHHK............","...........KHHHHHHHHHKK...........","...........KHHHHHHHHHHKK..........","..........KHKKKKKKKKKKHKK.........","..........KKWWWWWWWWWWWKK.........","..........KKWWWKKKKWWWWKK.........","..........KKWWKBBBBKWWWKK.........","..........KKWKBBWCBBKWWKK.........","..........KKKBBCCCCBBKWKK.........","..........KKKBCCCCCCBKWKK.........","..........KKKBCCCCCCBKWKK.........","..........KKKBBCCCCBBKWKK.........","..........KKWKBBCCBBKWWKK.........",".........KKKWWKBBBBKWWWKK.........","........KHKKWWWKKKKWWWWKK.........",".......KKHKKWWUUUUUUUWWKKK........",".......KHHHKKWWWWWWWWWKKHHK.......","......KHHHHHKKWWWWWWWKKHHHHK......",".....KKKKKKHKKKKKKKKKKKKKKKKK.....","........KKKKKKKKKKKKKKKKK.........","...........K..KOYYOK.K............","..............KOYYK...............","..............KKOOK...............","...............KOKK...............","................OK................",".................K................"],["....................................","................KYYYY...............","................KYYYY...............","................KYYYY...............","................KHKK................","...............KKHHKK...............","..............KKHHHHK...............",".............KKHHHHHHK..............",".............KHHHHHHHHK.............","......KKKKKKKKKKKKKKKKKK....KKKKK...","......KKKKKK..KWWWWWWK......KKKKK...",".....KKHHHHKK.KWWWWWWK.....KKHHHKK..",".....KKHHHHKK.KWWWWWWK.....KKHHHKK..",".....KHHHHHHK.KWWWWWWK.....KHHHHHK..","....KKHHHHHHKKKWWWWWWK....KKHHHHHKK.","....KHHHHHHHHKKWWWWWWK....KHHHHHHHK.","...KKHHHHKKKKKKWWWWWWKKKKKKHHHHHHHKK","...KKKKKKKWWWWHHHHHHHHWWWWKKKKKKKKKK","....KWWWWKWWWWHHHHHHHHWWWWKWWWWWWWK.","....KWWWWKWWWWKKKKKKKKWWWWKWWWWWWWK.","....KWWWWKWWWWWWWWWWWWWWWWKWWWWWWWK.","....KWWWWKWWWWWWWWWWWWWWWWKWWWWWWWK.","....KWKKKKWWWWWWKKKWWWWWWWKWKKKWWWK.","....KWKVKKWWWWWWKVKWWWWWWWKWKVKWWWK.","....KWKVKKWWWWWWKVKWWWWWWWKWKVKWWWK.","....KWKKKKWWWWWWKKKWWWWWWWKWKKKWWWK.","....KWWWWKWWWWWKKKKKKKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOOOOOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.","..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..","....................................","....................................","...................................."]];
+const DECO=[[],[[2,3,255,254,250,255],[3,3,255,254,250,255],[17,3,255,254,250,255],[18,3,255,254,250,255],[2,4,255,254,250,255],[3,4,255,254,250,255],[17,4,255,254,250,255],[18,4,255,254,250,255],[0,16,255,254,253,255],[1,16,255,254,253,255],[4,16,255,254,253,255],[5,16,255,254,253,255],[8,16,255,254,253,255],[9,16,255,254,253,255],[12,16,255,254,253,255],[13,16,255,254,253,255],[16,16,255,254,253,255],[17,16,255,254,253,255],[0,17,75,186,240,255],[1,17,75,186,240,255],[2,17,75,186,240,255],[3,17,75,186,240,255],[4,17,75,186,240,255],[5,17,75,186,240,255],[6,17,75,186,240,255],[7,17,75,186,240,255],[8,17,75,186,240,255],[9,17,75,186,240,255],[10,17,75,186,240,255],[11,17,75,186,240,255],[12,17,75,186,240,255],[13,17,75,186,240,255],[14,17,75,186,240,255],[15,17,75,186,240,255],[16,17,75,186,240,255],[17,17,75,186,240,255],[18,17,75,186,240,255],[19,17,75,186,240,255],[0,18,75,186,240,255],[1,18,75,186,240,255],[2,18,75,186,240,255],[3,18,75,186,240,255],[4,18,75,186,240,255],[5,18,75,186,240,255],[6,18,75,186,240,255],[7,18,75,186,240,255],[8,18,75,186,240,255],[9,18,75,186,240,255],[10,18,75,186,240,255],[11,18,75,186,240,255],[12,18,75,186,240,255],[13,18,75,186,240,255],[14,18,75,186,240,255],[15,18,75,186,240,255],[16,18,75,186,240,255],[17,18,75,186,240,255],[18,18,75,186,240,255],[19,18,75,186,240,255],[0,19,75,186,240,255],[1,19,75,186,240,255],[2,19,75,186,240,255],[3,19,75,186,240,255],[4,19,75,186,240,255],[5,19,75,186,240,255],[6,19,75,186,240,255],[7,19,75,186,240,255],[8,19,75,186,240,255],[9,19,75,186,240,255],[10,19,75,186,240,255],[11,19,75,186,240,255],[12,19,75,186,240,255],[13,19,75,186,240,255],[14,19,75,186,240,255],[15,19,75,186,240,255],[16,19,75,186,240,255],[17,19,75,186,240,255],[18,19,75,186,240,255],[19,19,75,186,240,255]],[[2,2,255,214,57,255],[1,3,255,214,57,255],[2,3,255,214,57,255],[3,3,255,214,57,255],[2,4,255,214,57,255],[20,10,255,214,57,255],[19,11,255,214,57,255],[20,11,255,214,57,255],[21,11,255,214,57,255],[20,12,255,214,57,255]],[[2,3,255,254,251,255],[21,3,255,254,251,255],[21,11,255,254,251,255],[0,23,255,253,248,255],[1,23,255,253,248,255],[2,23,255,253,248,255],[3,23,255,253,248,255],[4,23,255,253,248,255],[5,23,255,253,248,255],[6,23,255,253,248,255],[7,23,255,253,248,255],[8,23,255,253,248,255],[9,23,255,253,248,255],[10,23,255,253,248,255],[11,23,255,253,248,255],[12,23,255,253,248,255],[13,23,255,253,248,255],[14,23,255,253,248,255],[15,23,255,253,248,255],[16,23,255,253,248,255],[17,23,255,253,248,255],[18,23,255,253,248,255],[19,23,255,253,248,255],[20,23,255,253,248,255],[21,23,255,253,248,255],[22,23,255,253,248,255],[23,23,255,253,248,255]],[[2,2,255,214,57,255],[1,3,255,214,57,255],[2,3,255,214,57,255],[3,3,255,214,57,255],[2,4,255,214,57,255],[23,19,255,214,57,255],[22,20,255,214,57,255],[23,20,255,214,57,255],[24,20,255,214,57,255],[23,21,255,214,57,255]],[[6,2,255,254,253,255],[7,2,255,254,253,255],[8,2,255,254,253,255],[1,3,255,254,253,255],[2,3,255,254,253,255],[3,3,255,254,253,255],[4,3,255,254,253,255],[5,3,255,254,253,255],[6,3,255,254,253,255],[7,3,255,254,253,255],[8,3,255,254,253,255],[9,3,255,254,253,255],[10,3,255,254,253,255],[25,3,255,75,146,255],[26,3,255,75,146,255],[27,3,255,75,146,255],[28,3,255,75,146,255],[0,4,255,254,253,255],[1,4,255,254,253,255],[2,4,255,254,253,255],[3,4,255,254,253,255],[4,4,255,254,253,255],[5,4,255,254,253,255],[6,4,255,254,253,255],[7,4,255,254,253,255],[8,4,255,254,253,255],[9,4,255,254,253,255],[10,4,255,254,253,255],[25,4,255,75,146,255],[26,4,255,75,146,255],[27,4,255,75,146,255],[28,4,255,75,146,255],[0,5,255,254,253,255],[1,5,255,254,253,255],[2,5,255,254,253,255],[3,5,255,254,253,255],[4,5,255,254,253,255],[5,5,255,254,253,255],[6,5,255,254,253,255],[7,5,255,254,253,255],[8,5,255,254,253,255],[9,5,255,254,253,255],[10,5,255,254,253,255],[26,5,255,75,146,255],[27,5,255,75,146,255],[1,6,255,254,253,255],[2,6,255,254,253,255],[3,6,255,254,253,255],[4,6,255,254,253,255],[5,6,255,254,253,255],[6,6,255,254,253,255],[7,6,255,254,253,255],[8,6,255,254,253,255],[25,8,255,254,253,255],[26,8,255,254,253,255],[27,8,255,254,253,255],[28,8,255,254,253,255],[24,9,255,254,253,255],[25,9,255,254,253,255],[26,9,255,254,253,255],[27,9,255,254,253,255],[28,9,255,254,253,255],[29,9,255,254,253,255],[25,10,255,254,253,255],[26,10,255,254,253,255],[27,10,255,254,253,255],[28,10,255,254,253,255],[0,25,66,196,84,255],[1,25,66,196,84,255],[2,25,66,196,84,255],[5,25,66,196,84,255],[6,25,66,196,84,255],[7,25,66,196,84,255],[10,25,66,196,84,255],[11,25,66,196,84,255],[12,25,66,196,84,255],[15,25,66,196,84,255],[16,25,66,196,84,255],[17,25,66,196,84,255],[20,25,66,196,84,255],[21,25,66,196,84,255],[22,25,66,196,84,255],[25,25,66,196,84,255],[26,25,66,196,84,255],[27,25,66,196,84,255],[0,26,142,232,108,255],[1,26,142,232,108,255],[2,26,142,232,108,255],[3,26,142,232,108,255],[4,26,142,232,108,255],[5,26,142,232,108,255],[6,26,142,232,108,255],[7,26,142,232,108,255],[8,26,142,232,108,255],[9,26,142,232,108,255],[10,26,142,232,108,255],[11,26,142,232,108,255],[12,26,142,232,108,255],[13,26,142,232,108,255],[14,26,142,232,108,255],[15,26,142,232,108,255],[16,26,142,232,108,255],[17,26,142,232,108,255],[18,26,142,232,108,255],[19,26,142,232,108,255],[20,26,142,232,108,255],[21,26,142,232,108,255],[22,26,142,232,108,255],[23,26,142,232,108,255],[24,26,142,232,108,255],[25,26,142,232,108,255],[26,26,142,232,108,255],[27,26,142,232,108,255],[28,26,142,232,108,255],[29,26,142,232,108,255],[0,27,142,232,108,255],[1,27,142,232,108,255],[2,27,142,232,108,255],[3,27,142,232,108,255],[4,27,142,232,108,255],[5,27,142,232,108,255],[6,27,142,232,108,255],[7,27,142,232,108,255],[8,27,142,232,108,255],[9,27,142,232,108,255],[10,27,142,232,108,255],[11,27,142,232,108,255],[12,27,142,232,108,255],[13,27,142,232,108,255],[14,27,142,232,108,255],[15,27,142,232,108,255],[16,27,142,232,108,255],[17,27,142,232,108,255],[18,27,142,232,108,255],[19,27,142,232,108,255],[20,27,142,232,108,255],[21,27,142,232,108,255],[22,27,142,232,108,255],[23,27,142,232,108,255],[24,27,142,232,108,255],[25,27,142,232,108,255],[26,27,142,232,108,255],[27,27,142,232,108,255],[28,27,142,232,108,255],[29,27,142,232,108,255],[0,28,142,232,108,255],[1,28,142,232,108,255],[2,28,142,232,108,255],[3,28,142,232,108,255],[4,28,142,232,108,255],[5,28,142,232,108,255],[6,28,142,232,108,255],[7,28,142,232,108,255],[8,28,142,232,108,255],[9,28,142,232,108,255],[10,28,142,232,108,255],[11,28,142,232,108,255],[12,28,142,232,108,255],[13,28,142,232,108,255],[14,28,142,232,108,255],[15,28,142,232,108,255],[16,28,142,232,108,255],[17,28,142,232,108,255],[18,28,142,232,108,255],[19,28,142,232,108,255],[20,28,142,232,108,255],[21,28,142,232,108,255],[22,28,142,232,108,255],[23,28,142,232,108,255],[24,28,142,232,108,255],[25,28,142,232,108,255],[26,28,142,232,108,255],[27,28,142,232,108,255],[28,28,142,232,108,255],[29,28,142,232,108,255],[0,29,142,232,108,255],[1,29,142,232,108,255],[2,29,142,232,108,255],[3,29,142,232,108,255],[4,29,142,232,108,255],[5,29,142,232,108,255],[6,29,142,232,108,255],[7,29,142,232,108,255],[8,29,142,232,108,255],[9,29,142,232,108,255],[10,29,142,232,108,255],[11,29,142,232,108,255],[12,29,142,232,108,255],[13,29,142,232,108,255],[14,29,142,232,108,255],[15,29,142,232,108,255],[16,29,142,232,108,255],[17,29,142,232,108,255],[18,29,142,232,108,255],[19,29,142,232,108,255],[20,29,142,232,108,255],[21,29,142,232,108,255],[22,29,142,232,108,255],[23,29,142,232,108,255],[24,29,142,232,108,255],[25,29,142,232,108,255],[26,29,142,232,108,255],[27,29,142,232,108,255],[28,29,142,232,108,255],[29,29,142,232,108,255]],[[1,26,75,198,94,255],[2,26,75,198,94,255],[5,26,75,198,94,255],[6,26,75,198,94,255],[23,26,75,198,94,255],[24,26,75,198,94,255],[27,26,75,198,94,255],[28,26,75,198,94,255],[1,27,75,198,94,255],[2,27,75,198,94,255],[5,27,75,198,94,255],[6,27,75,198,94,255],[23,27,75,198,94,255],[24,27,75,198,94,255],[27,27,75,198,94,255],[28,27,75,198,94,255],[0,28,142,232,108,255],[1,28,75,198,94,255],[2,28,75,198,94,255],[3,28,142,232,108,255],[4,28,142,232,108,255],[5,28,75,198,94,255],[6,28,75,198,94,255],[7,28,142,232,108,255],[8,28,142,232,108,255],[9,28,142,232,108,255],[10,28,142,232,108,255],[11,28,142,232,108,255],[12,28,142,232,108,255],[13,28,142,232,108,255],[14,28,142,232,108,255],[15,28,142,232,108,255],[16,28,142,232,108,255],[17,28,142,232,108,255],[18,28,142,232,108,255],[19,28,142,232,108,255],[20,28,142,232,108,255],[21,28,142,232,108,255],[22,28,142,232,108,255],[23,28,75,198,94,255],[24,28,75,198,94,255],[25,28,142,232,108,255],[26,28,142,232,108,255],[27,28,75,198,94,255],[28,28,75,198,94,255],[29,28,142,232,108,255],[0,29,142,232,108,255],[1,29,142,232,108,255],[2,29,142,232,108,255],[3,29,142,232,108,255],[4,29,142,232,108,255],[5,29,142,232,108,255],[6,29,142,232,108,255],[7,29,142,232,108,255],[8,29,142,232,108,255],[9,29,142,232,108,255],[10,29,142,232,108,255],[11,29,142,232,108,255],[12,29,142,232,108,255],[13,29,142,232,108,255],[14,29,142,232,108,255],[15,29,142,232,108,255],[16,29,142,232,108,255],[17,29,142,232,108,255],[18,29,142,232,108,255],[19,29,142,232,108,255],[20,29,142,232,108,255],[21,29,142,232,108,255],[22,29,142,232,108,255],[23,29,142,232,108,255],[24,29,142,232,108,255],[25,29,142,232,108,255],[26,29,142,232,108,255],[27,29,142,232,108,255],[28,29,142,232,108,255],[29,29,142,232,108,255]],[[3,4,255,214,57,255],[2,5,255,214,57,255],[3,5,255,214,57,255],[4,5,255,214,57,255],[3,6,255,214,57,255],[29,18,255,214,57,255],[28,19,255,214,57,255],[29,19,255,214,57,255],[30,19,255,214,57,255],[29,20,255,214,57,255]],[[28,3,69,216,247,255],[29,3,69,216,247,255],[27,4,69,216,247,255],[28,4,69,216,247,255],[29,4,69,216,247,255],[30,4,69,216,247,255],[27,5,69,216,247,255],[28,5,69,216,247,255],[29,5,69,216,247,255],[30,5,69,216,247,255],[28,6,69,216,247,255],[29,6,69,216,247,255],[3,7,255,214,57,255],[2,8,255,214,57,255],[3,8,255,214,57,255],[4,8,255,214,57,255],[3,9,255,214,57,255],[27,9,255,214,57,255],[26,10,255,214,57,255],[27,10,255,214,57,255],[28,10,255,214,57,255],[27,11,255,214,57,255],[29,17,255,214,57,255],[28,18,255,214,57,255],[29,18,255,214,57,255],[30,18,255,214,57,255],[29,19,255,214,57,255],[3,28,254,254,254,255],[4,28,254,254,254,255],[5,28,254,254,254,255],[6,28,254,254,254,255],[26,28,254,254,254,255],[27,28,254,254,254,255],[28,28,254,254,254,255],[29,28,254,254,254,255],[30,28,254,254,254,255],[2,29,254,254,254,255],[3,29,254,254,254,255],[4,29,254,254,254,255],[5,29,254,254,254,255],[6,29,254,254,254,255],[7,29,254,254,254,255],[24,29,254,254,254,255],[25,29,254,254,254,255],[26,29,254,254,254,255],[27,29,254,254,254,255],[28,29,254,254,254,255],[29,29,254,254,254,255],[30,29,254,254,254,255],[31,29,254,254,254,255],[32,29,254,254,254,255],[1,30,254,254,254,255],[2,30,254,254,254,255],[3,30,254,254,254,255],[4,30,254,254,254,255],[5,30,254,254,254,255],[6,30,254,254,254,255],[7,30,254,254,254,255],[8,30,254,254,254,255],[23,30,254,254,254,255],[24,30,254,254,254,255],[25,30,254,254,254,255],[26,30,254,254,254,255],[27,30,254,254,254,255],[28,30,254,254,254,255],[29,30,254,254,254,255],[30,30,254,254,254,255],[31,30,254,254,254,255],[32,30,254,254,254,255],[33,30,254,254,254,255],[2,31,254,254,254,255],[3,31,254,254,254,255],[4,31,254,254,254,255],[5,31,254,254,254,255],[6,31,254,254,254,255],[7,31,254,254,254,255],[23,31,254,254,254,255],[24,31,254,254,254,255],[25,31,254,254,254,255],[26,31,254,254,254,255],[27,31,254,254,254,255],[28,31,254,254,254,255],[29,31,254,254,254,255],[30,31,254,254,254,255],[31,31,254,254,254,255],[32,31,254,254,254,255],[33,31,254,254,254,255],[3,32,254,254,254,255],[4,32,254,254,254,255],[5,32,254,254,254,255],[6,32,254,254,254,255],[24,32,254,254,254,255],[25,32,254,254,254,255],[26,32,254,254,254,255],[27,32,254,254,254,255],[28,32,254,254,254,255],[29,32,254,254,254,255],[30,32,254,254,254,255],[31,32,254,254,254,255],[32,32,254,254,254,255],[26,33,254,254,254,255],[27,33,254,254,254,255],[28,33,254,254,254,255],[29,33,254,254,254,255],[30,33,254,254,254,255]],[[3,3,255,254,253,255],[4,3,255,254,253,255],[5,3,255,254,253,255],[6,3,255,254,253,255],[7,3,255,254,253,255],[2,4,255,254,253,255],[3,4,255,254,253,255],[4,4,255,254,253,255],[5,4,255,254,253,255],[6,4,255,254,253,255],[7,4,255,254,253,255],[8,4,255,254,253,255],[3,5,255,254,253,255],[4,5,255,254,253,255],[5,5,255,254,253,255],[6,5,255,254,253,255],[7,5,255,254,253,255],[30,6,255,254,253,255],[31,6,255,254,253,255],[32,6,255,254,253,255],[33,6,255,254,253,255],[34,6,255,254,253,255],[29,7,255,254,253,255],[30,7,255,254,253,255],[31,7,255,254,253,255],[32,7,255,254,253,255],[33,7,255,254,253,255],[34,7,255,254,253,255],[35,7,255,254,253,255],[30,8,255,254,253,255],[31,8,255,254,253,255],[32,8,255,254,253,255],[33,8,255,254,253,255],[34,8,255,254,253,255],[4,25,255,77,149,255],[5,25,255,77,149,255],[6,25,255,77,149,255],[7,25,255,77,149,255],[29,25,255,77,149,255],[30,25,255,77,149,255],[31,25,255,77,149,255],[32,25,255,77,149,255],[3,26,255,77,149,255],[4,26,255,77,149,255],[5,26,255,134,187,255],[6,26,255,134,187,255],[7,26,255,77,149,255],[8,26,255,77,149,255],[28,26,255,77,149,255],[29,26,255,77,149,255],[30,26,255,134,187,255],[31,26,255,134,187,255],[32,26,255,77,149,255],[33,26,255,77,149,255],[2,27,255,77,149,255],[3,27,255,77,149,255],[4,27,255,134,187,255],[5,27,255,134,187,255],[6,27,255,134,187,255],[7,27,255,134,187,255],[8,27,255,77,149,255],[9,27,255,77,149,255],[27,27,255,77,149,255],[28,27,255,77,149,255],[29,27,255,134,187,255],[30,27,255,134,187,255],[31,27,255,134,187,255],[32,27,255,134,187,255],[33,27,255,77,149,255],[34,27,255,77,149,255],[2,28,255,77,149,255],[3,28,255,134,187,255],[4,28,255,134,187,255],[5,28,255,251,242,255],[6,28,255,251,242,255],[7,28,255,134,187,255],[8,28,255,134,187,255],[9,28,255,77,149,255],[27,28,255,77,149,255],[28,28,255,134,187,255],[29,28,255,134,187,255],[30,28,255,251,242,255],[31,28,255,251,242,255],[32,28,255,134,187,255],[33,28,255,134,187,255],[34,28,255,77,149,255],[2,29,255,77,149,255],[3,29,255,134,187,255],[4,29,255,134,187,255],[5,29,255,251,242,255],[6,29,255,251,242,255],[7,29,255,134,187,255],[8,29,255,134,187,255],[9,29,255,77,149,255],[27,29,255,77,149,255],[28,29,255,134,187,255],[29,29,255,134,187,255],[30,29,255,251,242,255],[31,29,255,251,242,255],[32,29,255,134,187,255],[33,29,255,134,187,255],[34,29,255,77,149,255],[2,30,255,77,149,255],[3,30,255,77,149,255],[4,30,255,134,187,255],[5,30,255,134,187,255],[6,30,255,134,187,255],[7,30,255,134,187,255],[8,30,255,77,149,255],[9,30,255,77,149,255],[27,30,255,77,149,255],[28,30,255,77,149,255],[29,30,255,134,187,255],[30,30,255,134,187,255],[31,30,255,134,187,255],[32,30,255,134,187,255],[33,30,255,77,149,255],[34,30,255,77,149,255],[3,31,255,77,149,255],[4,31,255,77,149,255],[5,31,255,134,187,255],[6,31,255,134,187,255],[7,31,255,77,149,255],[8,31,255,77,149,255],[28,31,255,77,149,255],[29,31,255,77,149,255],[30,31,255,134,187,255],[31,31,255,134,187,255],[32,31,255,77,149,255],[33,31,255,77,149,255],[4,32,255,77,149,255],[5,32,255,77,149,255],[6,32,255,77,149,255],[7,32,255,77,149,255],[29,32,255,77,149,255],[30,32,255,77,149,255],[31,32,255,77,149,255],[32,32,255,77,149,255],[0,33,123,220,114,255],[1,33,123,220,114,255],[2,33,123,220,114,255],[3,33,123,220,114,255],[4,33,123,220,114,255],[5,33,123,220,114,255],[6,33,123,220,114,255],[7,33,123,220,114,255],[8,33,123,220,114,255],[9,33,123,220,114,255],[10,33,123,220,114,255],[11,33,123,220,114,255],[12,33,123,220,114,255],[13,33,123,220,114,255],[14,33,123,220,114,255],[15,33,123,220,114,255],[16,33,123,220,114,255],[17,33,123,220,114,255],[18,33,123,220,114,255],[19,33,123,220,114,255],[20,33,123,220,114,255],[21,33,123,220,114,255],[22,33,123,220,114,255],[23,33,123,220,114,255],[24,33,123,220,114,255],[25,33,123,220,114,255],[26,33,123,220,114,255],[27,33,123,220,114,255],[28,33,123,220,114,255],[29,33,123,220,114,255],[30,33,123,220,114,255],[31,33,123,220,114,255],[32,33,123,220,114,255],[33,33,123,220,114,255],[34,33,123,220,114,255],[35,33,123,220,114,255],[0,34,123,220,114,255],[1,34,123,220,114,255],[2,34,123,220,114,255],[3,34,123,220,114,255],[4,34,123,220,114,255],[5,34,123,220,114,255],[6,34,123,220,114,255],[7,34,123,220,114,255],[8,34,123,220,114,255],[9,34,123,220,114,255],[10,34,123,220,114,255],[11,34,123,220,114,255],[12,34,123,220,114,255],[13,34,123,220,114,255],[14,34,123,220,114,255],[15,34,123,220,114,255],[16,34,123,220,114,255],[17,34,123,220,114,255],[18,34,123,220,114,255],[19,34,123,220,114,255],[20,34,123,220,114,255],[21,34,123,220,114,255],[22,34,123,220,114,255],[23,34,123,220,114,255],[24,34,123,220,114,255],[25,34,123,220,114,255],[26,34,123,220,114,255],[27,34,123,220,114,255],[28,34,123,220,114,255],[29,34,123,220,114,255],[30,34,123,220,114,255],[31,34,123,220,114,255],[32,34,123,220,114,255],[33,34,123,220,114,255],[34,34,123,220,114,255],[35,34,123,220,114,255],[0,35,123,220,114,255],[1,35,123,220,114,255],[2,35,123,220,114,255],[3,35,123,220,114,255],[4,35,123,220,114,255],[5,35,123,220,114,255],[6,35,123,220,114,255],[7,35,123,220,114,255],[8,35,123,220,114,255],[9,35,123,220,114,255],[10,35,123,220,114,255],[11,35,123,220,114,255],[12,35,123,220,114,255],[13,35,123,220,114,255],[14,35,123,220,114,255],[15,35,123,220,114,255],[16,35,123,220,114,255],[17,35,123,220,114,255],[18,35,123,220,114,255],[19,35,123,220,114,255],[20,35,123,220,114,255],[21,35,123,220,114,255],[22,35,123,220,114,255],[23,35,123,220,114,255],[24,35,123,220,114,255],[25,35,123,220,114,255],[26,35,123,220,114,255],[27,35,123,220,114,255],[28,35,123,220,114,255],[29,35,123,220,114,255],[30,35,123,220,114,255],[31,35,123,220,114,255],[32,35,123,220,114,255],[33,35,123,220,114,255],[34,35,123,220,114,255],[35,35,123,220,114,255]]];
+
+const BASE_COLORS={...C};
+/* Bulk stage-pack API. mode:'replace' starts at stage01, mode:'append' extends the current set.
+   Each imported stage is validated before any stage data is modified. */
+ let activePackId='preview';
+ const addedStageIds=new Set();
+ const STAGE_COLOR_KEYS='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ const isHexColor=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);
+ /* A stage can use its own local palette: color keys may be reused between
+    stages without recoloring earlier stages. */
+ function appendStagePack(pack){
+  if(!pack||!Array.isArray(pack.stages))throw new Error('Stage pack needs stages[]');
+  const mode=pack.mode||'append';
+  if(mode!=='append'&&mode!=='replace')throw new Error('Stage pack mode must be append or replace');
+  if(mode==='replace'&&!pack.stages.length)throw new Error('Replacement pack cannot be empty');
+  const incoming=[];
+  for(const stage of pack.stages){
+   const w=stage.width??stage.w,h=stage.height??stage.h;
+   const rows=stage.rows??stage.pixels;
+   if(!Number.isInteger(w)||!Number.isInteger(h)||w<2||h<2||w>128||h>128)throw new Error('Invalid stage dimensions');
+   if(!Array.isArray(rows)||rows.length!==h||rows.some(r=>typeof r!=='string'||r.length!==w))throw new Error('Stage row mismatch');
+   const id=String(stage.id||('stage'+String((mode==='replace'?0:LEVELS.length)+incoming.length+1).padStart(2,'0')));
+   if((mode==='append'&&(addedStageIds.has(id)||Array.from({length:LEVELS.length},(_,i)=>'stage'+String(i+1).padStart(2,'0')).includes(id)))||incoming.some(v=>v.id===id))throw new Error('Duplicate stage ID '+id);
+   if(!isHexColor(stage.bg))throw new Error('Invalid stage bg');
+   const palette=stage.palette||{};
+   for(const [key,hex] of Object.entries(palette)){
+    if(key.length!==1||key==='.'||!isHexColor(hex))throw new Error('Invalid color key');
+   }
+   if(rows.some(row=>[...row].some(c=>c!=='.'&&!BASE_COLORS[c]&&!palette[c])))throw new Error('Unknown color key');
+   const decorations=stage.fixedPixels??stage.deco??[];
+   if(!Array.isArray(decorations)||decorations.some(e=>!Array.isArray(e)||e.length<5||!Number.isInteger(e[0])||!Number.isInteger(e[1])||e[0]<0||e[1]<0||e[0]>=w||e[1]>=h||e.slice(2,5).some(v=>!Number.isInteger(v)||v<0||v>255)))throw new Error('Invalid fixedPixels');
+   if(rows.join('').replaceAll('.','').length===0)throw new Error('Stage needs movable pixels');
+   incoming.push({id,w,h,rows,bg:stage.bg,palette,decorations,name:stage.name||''});
+  }
+  if(mode==='replace'){
+   LEVELS.length=0;PIXEL_ART.length=0;DECO.length=0;addedStageIds.clear();
+   activePackId=String(pack.packId||'custom');
+  }
+  for(const st of incoming){LEVELS.push({name:st.name,w:st.w,h:st.h,bg:st.bg,palette:st.palette});PIXEL_ART.push(st.rows);DECO.push(st.decorations);addedStageIds.add(st.id)}
+  return incoming.length;
+ }
+ /* Native-resolution RGBA PNG import: alpha 0 = fixed/empty background,
+    alpha 255 = movable gem. Semi-transparent pixels are rejected to avoid
+    accidental soft edges and mistaken puzzle cells. */
+ async function stageFromTransparentPNG(stage){
+  const source=stage.image??stage.png;
+  if(typeof source!=='string'||!source.trim())throw new Error('Stage PNG path is missing');
+  const image=new Image();image.decoding='async';image.src=new URL(source,location.href).href;
+  await image.decode();
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(w<2||h<2||w>128||h>128)throw new Error('Stage PNG dimensions must be between 2 and 128 pixels');
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.clearRect(0,0,w,h);context.drawImage(image,0,0);
+  const pixels=context.getImageData(0,0,w,h).data;
+  const colors=new Map(),palette={},rows=[];
+  for(let y=0;y<h;y++){
+   let row='';
+   for(let x=0;x<w;x++){
+    const at=(y*w+x)*4,alpha=pixels[at+3];
+    if(alpha===0){row+='.';continue}
+    if(alpha!==255)throw new Error('PNG alpha must be 0 or 255 at ('+x+','+y+'); got '+alpha);
+    const rgb='#'+[pixels[at],pixels[at+1],pixels[at+2]].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    if(!colors.has(rgb)){
+     const key=STAGE_COLOR_KEYS[colors.size];
+     if(!key)throw new Error('PNG uses more than '+STAGE_COLOR_KEYS.length+' distinct colors; simplify the palette');
+     colors.set(rgb,key);palette[key]=rgb;
+    }
+    row+=colors.get(rgb);
+   }
+   rows.push(row);
+  }
+  return {...stage,width:w,height:h,rows,palette,bg:stage.bg||'#EEF4FF'};
+ }
+ async function prepareStagePack(pack){
+  if(!pack||!Array.isArray(pack.stages))throw new Error('Stage pack needs stages[]');
+  return {...pack,stages:await Promise.all(pack.stages.map(s=>(s.image||s.png)?stageFromTransparentPNG(s):s))};
+ }
+ async function fetchStagePack(){
+  if(!/^https?:$/.test(location.protocol))return 0;
+  try{const response=await fetch('./stages.json',{cache:'no-cache'});if(!response.ok)return 0;
+   const prepared=await prepareStagePack(await response.json());return appendStagePack(prepared)}
+  catch(e){console.warn('Stage pack was not loaded:',e);return 0}
+ }
+ window.PitadotStages={appendPack:appendStagePack,appendPNGPack:async pack=>appendStagePack(await prepareStagePack(pack)),count:()=>LEVELS.length,stage:(i)=>LEVELS[i],packId:()=>activePackId};
+ window.CrystalPixelStages=window.PitadotStages; // compatibility for older test scripts
+function buildArt(k){const rows=PIXEL_ART[k];if(rows.length!==H||rows.some(row=>row.length!==W||[...row].some(c=>c!=='.'&&!C[c])))throw new Error('Invalid stage '+(k+1));art=rows.join('').split('').map(c=>c==='.'?null:c)}
+const cv=document.querySelector('#board'),tv=document.querySelector('#target'),ctx=cv.getContext('2d'),tc=tv.getContext('2d');const $=id=>document.getElementById(id);
+function configure(k){if(!Number.isInteger(k)||k<0||k>=LEVELS.length)throw new Error("Invalid stage index");closePalette();stopAuto();stopPower(true);level=k;({w:W,h:H}=LEVELS[k]);n=W*H;for(const key of Object.keys(C))delete C[key];Object.assign(C,BASE_COLORS,LEVELS[k].palette||{});buildArt(k);target=art.slice();cells=target.map((c,i)=>c?i:-1).filter(i=>i>=0);for(const a of [cv,tv]){a.width=W*S;a.height=H*S}initial=groupedScramble();$('level').textContent='stage'+String(k+1).padStart(2,'0');$('foot').textContent=W+'×'+H+' マス';$('boardview').style.aspectRatio=W+'/'+H;cv.style.background=LEVELS[k].bg;tv.style.background=LEVELS[k].bg;$('boardview').style.maxWidth=k===0?'380px':k===1?'430px':'490px';$('training').textContent=k===0?'石をタップ → トレーへ移動 → 同じ色の空きマスへ配置':'';resetZoom();fresh();updateStages()}
+function setMsg(t){$('msg').textContent=t}function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function groupedScramble(){
+ // Separate background, facet colors, and solid black outlines; preserve groups when shuffling.
+ // A cyclic shift of at least the largest color count guarantees no matching cells
+ // whenever no color accounts for more than half of the board.
+ const colors=[...new Set(cells.map(i=>target[i]))], groups=new Map(), counts=new Map();
+ for(const color of colors){
+  const remaining=new Set(cells.filter(i=>target[i]===color)), components=[];
+  counts.set(color,remaining.size);
+  while(remaining.size){const seed=remaining.values().next().value,part=[seed];remaining.delete(seed);
+   for(let k=0;k<part.length;k++)for(const j of neighbors(part[k]))if(remaining.has(j)){remaining.delete(j);part.push(j)}
+   components.push(part);
+  }
+  components.sort((a,b)=>b.length-a.length);groups.set(color,components);
+ }
+ const total=cells.length,max=Math.max(...counts.values());let best=null,bestScore=-Infinity;
+ for(let trial=0;trial<64;trial++){
+  const order=shuffle(colors.slice()), slots=[];
+  for(const color of order){for(const component of groups.get(color)){
+   // Flood fill within a target region from a corner; any split follows its shape.
+   const angle=Math.random()*Math.PI*2,ax=Math.cos(angle),ay=Math.sin(angle);
+   const projection=i=>(i%W)*ax+Math.floor(i/W)*ay;
+   const seed=component.reduce((a,b)=>projection(a)<projection(b)?a:b);
+   const unseen=new Set(component),queue=[seed];unseen.delete(seed);
+   for(let k=0;k<queue.length;k++)for(const j of neighbors(queue[k]).sort((a,b)=>projection(a)-projection(b)))if(unseen.delete(j))queue.push(j);
+   slots.push(...queue);
+  }}
+  const shift=max<=total/2?max+Math.floor(Math.random()*(total-2*max+1)):max;
+  const out=Array(n).fill(null);for(let k=0;k<total;k++)out[slots[k]]=target[slots[(k+shift)%total]];
+  let score=0;for(const i of cells){if(out[i]===target[i])score-=10000;for(const j of neighbors(i))if(j>i&&out[i]===out[j])score+=target[i]===target[j]?3:1;}
+  if(score>bestScore){bestScore=score;best=out;}
+ }
+ return best;
+}
+function fresh(){closePalette();stopAuto();stopPower(true);resetStocks();cancelFlights();clearEffects();board=initial.slice();tray=Array(TRAY_SIZE).fill(null);sel=null;history=[];moves=0;done=false;hideModal();setMsg('');render()}
+
+function poly(g,pts,fill){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill()}
+function gem(g,x,y,c,correct,selected){const z=correct?S-2.5:S-5,k=z*.22,a=x+(S-z)/2,b=y+(S-z)/2-(selected?2:0);g.save();g.translate(a,b);const pts=[[k,0],[z-k,0],[z,k],[z,z-k],[z-k,z],[k,z],[0,z-k],[0,k]];if(!correct){g.shadowColor='#17203980';g.shadowBlur=1.5;g.shadowOffsetY=1.2}poly(g,pts,C[c]);g.shadowBlur=0;g.shadowOffsetY=0;const grad=g.createLinearGradient(0,0,z,z);grad.addColorStop(0,'#ffffff44');grad.addColorStop(.52,'#ffffff00');grad.addColorStop(1,'#101b3433');poly(g,pts,grad);poly(g,[[k,0],[z-k,0],[z*.76,z*.23],[z*.24,z*.23],[0,k]],'#ffffff88');poly(g,[[0,k],[z*.24,z*.23],[z*.24,z*.76],[0,z-k]],'#ffffff33');poly(g,[[z-k,0],[z,k],[z,z-k],[z*.76,z*.76],[z*.76,z*.23]],'#10213d36');poly(g,[[0,z-k],[z*.24,z*.76],[z*.76,z*.76],[z,z-k],[z-k,z],[k,z]],'#10172955');g.strokeStyle='#ffffff64';g.lineWidth=.42;g.strokeRect(z*.24,z*.23,z*.52,z*.53);g.fillStyle='#ffffffb0';g.fillRect(k+.4,1,z*.30,.65);if(selected){g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke()}g.restore()}
+function draw(g,preview=false){g.clearRect(0,0,W*S,H*S);g.fillStyle=LEVELS[level].bg;g.fillRect(0,0,W*S,H*S);for(const d of DECO[level]){g.fillStyle=`rgb(${d[2]},${d[3]},${d[4]})`;g.fillRect(d[0]*S,d[1]*S,S,S)}for(const i of cells){let x=i%W*S,y=Math.floor(i/W)*S,t=target[i],c=preview?t:board[i];g.fillStyle=C[t];g.fillRect(x+.5,y+.5,S-1,S-1);g.fillStyle='#17243922';g.fillRect(x+1,y+1,S-2,S-2);g.strokeStyle='#ffffff68';g.lineWidth=.7;g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);if(c&&(preview||!pending.has(key('board',i)))){gem(g,x,y,c,c===t,!preview&&sel?.source==='board'&&sel.ids.includes(i))}else{g.fillStyle=C[t];g.fillRect(x+3,y+3,S-6,S-6);g.strokeStyle='#ffffff88';g.lineWidth=1;g.strokeRect(x+3,y+3,S-6,S-6);}}if(!preview){drawNearFinish(g);drawPowerPreview(g);drawSparkles(g)}}
+const slots=[];
+for(let i=0;i<TRAY_SIZE;i++){const b=document.createElement('button');b.className='slot';b.onclick=()=>clickTray(i);const j=document.createElement('span');j.className='jewel';b.append(j);$('tray').append(b);slots.push(b)}
+function paint(){draw(ctx);for(let i=0;i<TRAY_SIZE;i++){const c=tray[i],b=slots[i],j=b.firstElementChild;b.className='slot'+(sel?.source==='tray'&&sel.ids.includes(i)?' selected':'')+(chooseMode==='release'&&i%12===releaseColumn?' column-preview':'');b.setAttribute('aria-label',c?'宝石 '+(i+1):'空き '+(i+1));j.hidden=!c||pending.has(key('tray',i));if(c)j.style.setProperty('--c',C[c]);}}
+let paintFrame=0;
+function requestPaint(){if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;paint();checkWin()})}
+const STORAGE_KEY='pitadot_v1_stage_progress';
+function progressKey(){return STORAGE_KEY+'__'+String(activePackId).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)}
+function saveStageProgress(k){try{localStorage.setItem(progressKey(),String(k))}catch(e){}}
+function loadStageProgress(){try{const x=Number(localStorage.getItem(progressKey()));return Number.isSafeInteger(x)?Math.max(0,Math.min(x,LEVELS.length-1)):0}catch(e){return 0}}
+const completedColors=new Set(),sparkles=[];let fxFrame=0,confettiFrame=0;const clearedLevels=new Set();
+function clearEffects(){finalGlowSince=null;completedColors.clear();sparkles.length=0;if(fxFrame)cancelAnimationFrame(fxFrame);fxFrame=0;stopConfetti()}
+function colorComplete(){const colors=new Set(cells.map(i=>target[i]));for(const c of colors){const matches=cells.filter(i=>target[i]===c);const complete=matches.every(i=>board[i]===c);if(!complete){completedColors.delete(c);continue}if(completedColors.has(c)||matches.some(i=>pending.has(key('board',i))))continue;completedColors.add(c);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const now=performance.now();for(let k=0;k<Math.min(24,matches.length);k++){const i=matches[Math.floor(k*matches.length/Math.min(24,matches.length))];sparkles.push({i,start:now+(k%8)*35,end:now+(k%8)*35+450})}if(!fxFrame)fxFrame=requestAnimationFrame(tickSparkles)}}}
+function tickSparkles(now){fxFrame=0;for(let i=sparkles.length-1;i>=0;i--)if(now>=sparkles[i].end)sparkles.splice(i,1);draw(ctx);if(sparkles.length||needFinalGlow())fxFrame=requestAnimationFrame(tickSparkles)}
+function powerFootprint(mode,x,y){
+ // Preview precisely the same cells that will be repaired on activation.
+ // Lines have no cap, area repairs can fill all 25 cells of a 5×5 region.
+ // Sort from the tap outward so the visible effect grows around the cursor.
+ if(mode==='line'||mode==='area'){
+  const d=j=>Math.hypot(j%W-x,Math.floor(j/W)-y);
+  const inRange=j=>mode==='line'?(lineAxis==='row'?Math.floor(j/W)===y:j%W===x):
+   Math.abs(j%W-x)<=2&&Math.abs(Math.floor(j/W)-y)<=2;
+  return cells.filter(j=>inRange(j)&&board[j]!==target[j])
+    .sort((a,b)=>d(a)-d(b)||a-b).slice(0,mode==='line'?LINE_REPAIR_LIMIT:AREA_REPAIR_LIMIT);
+ }
+ if(mode==='swap')return x>=0&&x<W&&y>=0&&y<H?shiftPlanFor(idx(x,y)).sources:[];
+ return [];
+}
+function drawPowerPreview(g){
+ if(!hoverPoint||!['line','area','swap'].includes(chooseMode))return;
+ const {x,y}=hoverPoint, list=powerFootprint(chooseMode,x,y);
+ if(!list.length)return;
+ g.save();for(const j of list){const bx=j%W*S,by=Math.floor(j/W)*S;
+  // Preview exactly the cells affected on the puzzle board.
+  g.fillStyle='rgba(50,230,201,.30)';g.fillRect(bx+.7,by+.7,S-1.4,S-1.4);
+  g.strokeStyle='rgba(15,82,105,.94)';g.lineWidth=1.45;g.strokeRect(bx+1.3,by+1.3,S-2.6,S-2.6)}
+ if(chooseMode==='line'||chooseMode==='area'){
+  const minX=Math.min(...list.map(j=>j%W)),maxX=Math.max(...list.map(j=>j%W)),minY=Math.min(...list.map(j=>Math.floor(j/W))),maxY=Math.max(...list.map(j=>Math.floor(j/W)));
+  g.strokeStyle='rgba(17,74,118,.95)';g.lineWidth=2.25;
+  g.strokeRect(minX*S+1,minY*S+1,(maxX-minX+1)*S-2,(maxY-minY+1)*S-2);
+ }g.restore();
+}
+function drawSparkles(g){const now=performance.now();for(const p of sparkles){if(now<p.start||now>p.end)continue;const t=(now-p.start)/(p.end-p.start),a=Math.sin(Math.PI*t),x=(p.i%W+.5)*S,y=(Math.floor(p.i/W)+.5)*S,r=2+5*a;g.save();g.globalAlpha=a*.85;g.fillStyle='#fffdf0';g.shadowColor='#fff';g.shadowBlur=5;poly(g,[[x,y-r],[x+1.2,y-1.2],[x+r,y],[x+1.2,y+1.2],[x,y+r],[x-1.2,y+1.2],[x-r,y],[x-1.2,y-1.2]],'#fffdf0');g.restore()}}
+const FINAL_GLOW_AT=8;
+// Start the near-finish pulse from completely invisible (opacity 0).
+// Reinitialize the cycle whenever the board enters/leaves the final-eight state.
+let finalGlowSince=null;
+function finalMissing(){let missing=0;for(const i of cells)if(board[i]!==target[i])missing++;return missing}
+function needFinalGlow(){
+ const m=finalMissing(),active=!done&&m>0&&m<=FINAL_GLOW_AT&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(active){if(finalGlowSince===null)finalGlowSince=performance.now()}
+ else finalGlowSince=null;
+ return active;
+}
+function finalGlowOpacity(now=performance.now()){
+ if(!needFinalGlow())return 0;
+ const period=3400;
+ const phase=((now-finalGlowSince)%period)/period;
+ // 0 -> 1 -> 0; neither an always-on outline nor an immediate reveal.
+ return Math.sin(Math.PI*phase)**2;
+}
+function drawNearFinish(g){
+ const pulse=finalGlowOpacity();
+ if(pulse<=0)return;
+ g.save();
+ g.globalAlpha=pulse;
+ for(const i of cells){
+  if(board[i]===target[i])continue;
+  const x=(i%W)*S,y=Math.floor(i/W)*S;
+  const hex=C[target[i]].slice(1),r=parseInt(hex.slice(0,2),16),gg=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const light=(.2126*r+.7152*gg+.0722*b)>153;
+  // Contrasting borders remain readable on bright cells, but disappear fully
+  // at the beginning and end of each gradual 3.4s pulse.
+  g.fillStyle=light?'rgba(43,22,75,0.14)':'rgba(255,255,245,0.11)';
+  g.fillRect(x+1.1,y+1.1,S-2.2,S-2.2);
+  g.lineWidth=1.85;
+  g.strokeStyle='rgba(29,18,57,0.70)';
+  g.strokeRect(x+1.05,y+1.05,S-2.1,S-2.1);
+  g.lineWidth=1.05;
+  g.strokeStyle=light?'rgba(255,252,252,0.67)':'rgba(255,242,159,0.75)';
+  g.strokeRect(x+3.15,y+3.15,S-6.3,S-6.3);
+ }
+ g.restore();
+}
+const celebration=document.createElement('canvas');celebration.className='confetti';celebration.hidden=true;document.body.append(celebration);const cc=celebration.getContext('2d');function stopConfetti(){if(confettiFrame)cancelAnimationFrame(confettiFrame);confettiFrame=0;celebration.hidden=true}function celebrate(){stopConfetti();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;celebration.hidden=false;const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;celebration.width=w*d;celebration.height=h*d;cc.setTransform(d,0,0,d,0,0);const start=performance.now(),colors=['#f4ca39','#62bac9','#ec9cac','#8472b2','#fff9ed','#a7d36b'];const parts=Array.from({length:155},(_,i)=>({x:w/2+(Math.random()-.5)*w*.45,y:h*.36+(Math.random()-.5)*80,vx:(Math.random()-.5)*w*.95,vy:-130-Math.random()*420,r:3+Math.random()*5,angle:Math.random()*6,spin:(Math.random()-.5)*8,c:colors[i%colors.length]}));function frame(now){const t=(now-start)/1000;cc.clearRect(0,0,w,h);if(t>3.1){stopConfetti();return}for(const p of parts){cc.save();cc.translate(p.x+p.vx*t,p.y+p.vy*t+240*t*t);cc.rotate(p.angle+p.spin*t);cc.globalAlpha=Math.min(1,(3.1-t)*1.2);cc.fillStyle=p.c;cc.fillRect(-p.r,-p.r/2,p.r*2,p.r);cc.restore()}confettiFrame=requestAnimationFrame(frame)}confettiFrame=requestAnimationFrame(frame)}
+function hideModal(){$('modal').classList.remove('show');$('modal').querySelector('.panel').classList.remove('win');$('next').hidden=true;$('wininfo').hidden=true;stopConfetti()}
+function checkWin(){colorComplete();if(done&&pending.size===0&&winWaiting){stopAuto();winWaiting=false;resetZoom();clearedLevels.add(level);updateStages();if(!devAllRunning)saveStageProgress(Math.min(level+1,LEVELS.length-1));setMsg('');$('modalTitle').textContent=clearedLevels.size===LEVELS.length?'ALL CLEAR!':'CLEAR!';$('wininfo').textContent='stage'+String(level+1).padStart(2,'0');$('wininfo').hidden=true;$('next').hidden=level===LEVELS.length-1;draw(tc,true);$('modal').querySelector('.panel').classList.add('win');$('modal').classList.add('show');celebrate();if(devAllRunning)queueDeveloperNext()}}
+function render(){paint();let count=cells.filter(i=>board[i]===target[i]).length;let p=Math.floor(count/cells.length*100);$('pct').textContent=p+'%';$('bar').style.width=p+'%';$('moves').textContent=moves+' 手';if(count===cells.length&&!done){done=true;sel=null;winWaiting=true;}$('reset').disabled=done;$('autoStart').disabled=done||!!powerMode;updateItemButtons();if(needFinalGlow()&&!fxFrame)fxFrame=requestAnimationFrame(tickSparkles);checkWin()}
+function neighbors(i){let x=i%W,y=Math.floor(i/W),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H)a.push(idx(xx,yy))}return a}// Flood-fill connected incorrect stones of the same color, then prioritize the clicked underlying color.
+function cluster(i){const c=board[i],t=target[i],a=[i],seen=new Set(a);if(!c||c===t)return [];for(let k=0;k<a.length;k++)for(const j of neighbors(a[k]))if(!seen.has(j)&&board[j]===c&&board[j]!==target[j]){seen.add(j);a.push(j)}return a.filter(j=>target[j]===t).concat(a.filter(j=>target[j]!==t))}
+function boardDistance(a,b){return Math.hypot(a%W-b%W,Math.floor(a/W)-Math.floor(b/W))}
+function destinations(i,color){if(board[i]||target[i]!==color)return [];const q=[i],seen=new Set(q);for(let k=0;k<q.length;k++)for(const j of neighbors(q[k]).sort((a,b)=>boardDistance(a,i)-boardDistance(b,i)||a-b))if(!seen.has(j)&&!board[j]&&target[j]===color){seen.add(j);q.push(j)}return q}
+function selectBoard(i){if(!board[i]||board[i]===target[i]){sel=null;return}sel={source:'board',ids:cluster(i),color:board[i]};setMsg('')}
+function selectTrayColor(i){const c=tray[i],a=position('tray',i);const distance=j=>{const b=position('tray',j);return Math.hypot(a.x-b.x,a.y-b.y)};sel={source:'tray',ids:tray.map((v,j)=>v===c?j:-1).filter(j=>j>=0).sort((j,k)=>distance(j)-distance(k)||Math.abs(j-i)-Math.abs(k-i)||j-k),color:c,multi:false};setMsg('')}
+function selectTrayAll(){sel={source:'tray',ids:tray.map((v,j)=>v?j:-1).filter(j=>j>=0),color:null,multi:true};setMsg('')}
+function save(){}
+// The logical board is updated immediately; each moving stone has its own visual timeline.
+// Queued stones stay visible at their departure position until their individual start time.
+function position(source,i,correct=false){if(source==='board'){const r=cv.getBoundingClientRect(),w=r.width/W,h=r.height/H;return {x:r.left+(i%W+.5)*w,y:r.top+(Math.floor(i/W)+.5)*h,size:Math.min(w,h)*(correct?13.5/16:11/16)}}const r=slots[i].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,size:Math.min(r.width,r.height)*.8}}
+const pending=new Map(),key=(source,i)=>source+':'+i;
+// Flight audit counts individual scheduled stones, separately from tiles repaired.
+// Tray repacking is a slide (not a newly corrected tile). UI numbers refer to
+// DIRECT effects; displaced and repacked stones are audited independently.
+let activeMotionAudit=null,lastMotionAudit=null;
+const motionAudits=[];
+function startMotionAudit(kind){activeMotionAudit={kind,direct:0,flight:0,slide:0,displaced:0,events:[],started:performance.now()};return activeMotionAudit}
+function finishMotionAudit(direct){if(!activeMotionAudit)return;activeMotionAudit.direct=direct;activeMotionAudit.queued=activeMotionAudit.flight+activeMotionAudit.slide;lastMotionAudit={...activeMotionAudit,events:activeMotionAudit.events.slice()};motionAudits.push(lastMotionAudit);if(motionAudits.length>60)motionAudits.shift();activeMotionAudit=null;updateAuditTooltip(lastMotionAudit)}
+// Audit data is kept for internal testing only; tooltips show only an item description.
+function updateAuditTooltip(a){return;}
+function accountMove(stone,dest,i,kind){if(!activeMotionAudit)return;activeMotionAudit[kind==='slide'?'slide':'flight']++;if(stone.displaced)activeMotionAudit.displaced++;activeMotionAudit.events.push({color:stone.color,from:stone.from.source+':'+stone.from.i,to:dest+':'+i,kind,displaced:!!stone.displaced})}
+
+let STEP_MS=22,FLIGHT_MS=145,SLIDE_MS=180;let winWaiting=false,soundEnabled=true,audio=null,flightFrame=0;
+const motion=document.createElement('canvas');motion.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;pointer-events:none;z-index:5';motion.setAttribute('aria-hidden','true');document.body.append(motion);const mc=motion.getContext('2d');
+function unlockSound(){if(!soundEnabled)return;try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio?.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
+function pop(){if(!soundEnabled||!audio||audio.state!=='running')return;try{const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(850+Math.random()*90,t);osc.frequency.exponentialRampToValueAtTime(390,t+.047);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+.052);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.057);}catch(e){}}
+function clearMotion(){const d=window.devicePixelRatio||1,w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}mc.setTransform(d,0,0,d,0,0);mc.clearRect(0,0,innerWidth,innerHeight)}
+function cancelFlights(){pending.clear();if(flightFrame)cancelAnimationFrame(flightFrame);flightFrame=0;clearMotion();winWaiting=false}
+function loc(source,i,color){return {source,i,correct:source==='board'&&target[i]===color}}
+function pos(l){return position(l.source,l.i,l.correct)}
+function take(source,i,color){const k=key(source,i),r=pending.get(k);pending.delete(k);return {color,from:loc(source,i,color),record:r||{color,jobs:[]}}}
+function queueMove(stone,dest,i,start,kind){const r=stone.record,to=loc(dest,i,stone.color),last=r.jobs[r.jobs.length-1];start=Math.max(start,last?.end??start);r.jobs.push({from:last?last.to:stone.from,to,start,end:start+(kind==='slide'?SLIDE_MS:FLIGHT_MS),kind});accountMove(stone,dest,i,kind);pending.set(key(dest,i),r)}
+function movingGem(p,color,correct){const z=correct?S-2.5:S-5,scale=p.size/z;mc.save();mc.translate(p.x-S*scale/2,p.y-S*scale/2);mc.scale(scale,scale);gem(mc,0,0,color,correct,false);mc.restore()}
+function tickFlights(now){flightFrame=0;clearMotion();let changed=false;for(const [id,r] of pending){while(r.jobs.length&&now>=r.jobs[0].end){const j=r.jobs.shift();if(j.kind==='flight')pop()}if(!r.jobs.length){pending.delete(id);changed=true;continue}const j=r.jobs[0],a=pos(j.from),b=pos(j.to),t=Math.max(0,Math.min(1,(now-j.start)/(j.end-j.start))),u=j.kind==='slide'?t*t*(3-2*t):1-(1-t)**2;const lift=j.kind==='flight'?Math.sin(Math.PI*t)*7:0;mc.save();if(t===0&&j.from.source==='board'){const v=$('boardview').getBoundingClientRect();mc.beginPath();mc.rect(v.left,v.top,v.width,v.height);mc.clip()}movingGem({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-lift,size:a.size+(b.size-a.size)*u},r.color,t<1?j.from.correct:j.to.correct);mc.restore()}if(changed){paint();checkWin()}if(pending.size)flightFrame=requestAnimationFrame(tickFlights)}
+// Keep existing color blocks in first-appearance order. New colors append; same colors join their block.
+function packTray(entries,now,reduced,slideStart=now){const groups=new Map(),mapping=new Map();for(const e of entries){if(!groups.has(e.color))groups.set(e.color,[]);groups.get(e.color).push(e)}const packed=[...groups.values()].flat(),hasShifts=packed.some((e,i)=>e.from.source==='tray'&&e.from.i!==i);tray=Array(TRAY_SIZE).fill(null);for(let i=0;i<packed.length;i++){const e=packed[i];tray[i]=e.color;if(e.from.source==='tray'){mapping.set(e.from.i,i);if(e.from.i===i){if(e.record.jobs.length&&!reduced)pending.set(key('tray',i),e.record)}else if(!reduced)queueMove(e,'tray',i,slideStart,'slide')}else if(!reduced)queueMove(e,'tray',i,now+e.order*STEP_MS+(hasShifts?SLIDE_MS-FLIGHT_MS+10:0),'flight')}return mapping}
+function transfer(dest,ids){
+ if(!sel||!ids.length){setMsg('移動先に空きがありません');return false}
+ const source=sel.source,allColors=source==='tray'&&sel.multi;
+ const color=allColors&&dest==='board'?target[ids[0]]:sel.color;
+ const eligible=allColors?sel.ids.filter(i=>tray[i]===color):sel.ids;
+ const k=Math.min(eligible.length,ids.length);
+ if(!k){setMsg('その色の石はトレーにありません');return false}
+ // Do not move a stale selection, overwrite another piece, or exceed tray capacity.
+ const chosenCheck=eligible.slice(0,k);
+ const available=source==='board'?board:tray;
+ const validSource=chosenCheck.every(i=>Number.isInteger(i)&&i>=0&&i<available.length&&available[i]===color);
+ const validDestination=ids.slice(0,k).every((i,j)=>Number.isInteger(i)&&i>=0&&i<(dest==='board'?board.length:TRAY_SIZE)&&(!ids.slice(0,j).includes(i))&&(dest==='board'?target[i]===color&&board[i]===null:tray[i]===null));
+ const capacityOK=dest!=='tray'||tray.filter(Boolean).length+k<=TRAY_SIZE;
+ if(!validSource||!validDestination||!capacityOK){sel=null;setMsg('移動状態を確認してください');render();return false}
+ unlockSound();save();
+ const now=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+ chosen=eligible.slice(0,k),chosenSet=new Set(chosen),
+ remaining=sel.ids.filter(i=>!chosenSet.has(i)),
+ moving=chosen.map((i,order)=>({...take(source,i,color),order}));
+ // Clear and repack the tray atomically, maintaining continuous animations and color blocks.
+ let map=null;
+ if(source==='tray'||dest==='tray'){
+  const retained=[];
+  for(let i=0;i<TRAY_SIZE;i++)if(tray[i]&&!(source==='tray'&&chosenSet.has(i)))retained.push(take('tray',i,tray[i]));
+  const slideStart=source==='tray'?Math.max(...moving.map(e=>Math.max(now+e.order*STEP_MS,e.record.jobs.at(-1)?.end??now)))+28:now;
+  map=packTray(dest==='tray'?retained.concat(moving):retained,now,reduced,slideStart);
+ }
+ if(source==='board')for(const i of chosen)board[i]=null;
+ if(dest==='board')for(let j=0;j<k;j++){
+  const i=ids[j];board[i]=color;
+  if(!reduced)queueMove(moving[j],'board',i,now+j*STEP_MS,'flight');
+ }
+ moves++;
+ const rest=source==='tray'?remaining.map(i=>map.get(i)).filter(i=>i!==undefined):remaining;
+ sel=rest.length?(allColors?{source:'tray',ids:rest,color:null,multi:true}:{...sel,ids:rest}):null;
+ setMsg('');render();
+ if(reduced){pop()}else{if(flightFrame)cancelAnimationFrame(flightFrame);tickFlights(performance.now())}
+ return true;
+}
+function clickBoard(i){
+ if(['chain','line','area','swap'].includes(chooseMode)){chooseTargetCell(i);return}
+ if((autoState==='running'&&!autoInternal)||powerMode)return;
+ if(done)return;
+ // Any tap that cannot accept a tray stone dismisses the tray selection,
+ // including occupied, fixed/background, or unavailable-color cells.
+ if(!target[i]){
+  if(sel?.source==='tray'){sel=null;setMsg('');render()}
+  return;
+ }
+ if(sel?.source==='tray'&&sel.multi){
+  if(!board[i]){
+   const color=target[i],ids=destinations(i,color);
+   if(ids.length&&sel.ids.some(j=>tray[j]===color)){transfer('board',ids);return}
+  }
+  sel=null;setMsg('');render();return;
+ }
+ if(sel&&!board[i]&&target[i]===sel.color){
+  const ids=destinations(i,sel.color);
+  if(ids.length){transfer('board',ids);return}
+ }
+ if(sel?.source==='tray'){sel=null;setMsg('');render();return}
+ if(sel?.source==='board'&&sel.ids.includes(i)){sel=null;setMsg('')}
+ else if(board[i]&&board[i]!==target[i])selectBoard(i)
+ else if(!board[i])setMsg('');
+ else{sel=null;setMsg('正しい位置の宝石は固定されています')}
+ render()
+}
+function clickTray(i){
+ if((autoState==='running'&&!autoInternal)||powerMode)return;
+ if(done)return;
+ if(!tray[i]&&sel?.source==='board'){
+  let ids=tray.map((v,j)=>v===null?j:-1).filter(j=>j>=0);
+  transfer('tray',ids);return
+ }
+ if(tray[i]){
+  if(sel?.source==='tray'&&sel.multi){sel=null;setMsg('')}
+  else selectTrayAll()
+ }else if(sel?.source!=='tray'){sel=null;setMsg('')}
+ render()
+}
+$('tray').addEventListener('click',e=>{if(powerMode)return;if(e.target===$('tray')&&sel?.source==='board'){const i=tray.indexOf(null);if(i>=0)clickTray(i)}});
+const view=$('boardview');let zoom=1,panX=0,panY=0,baseW=0,baseH=0;
+const boardPlaceholder=document.createElement('div');boardPlaceholder.id='boardPlaceholder';view.before(boardPlaceholder);
+const pointers=new Map();let drag=null,gesture=false,spaceHeld=false;
+// In the editor, zoom preserves the pixel under the cursor/fingers.  Keep the
+// original board pixel scale after switching to full-screen canvas instead of
+// refitting it to the viewport (the old behavior caused a visible jump).
+function zoomExpanded(){return view.classList.contains('zoom-expanded')}
+function boardBase(){const vw=view.clientWidth,vh=view.clientHeight;return Math.min(vw,vh*W/H)}
+function setZoomExpanded(expand){
+ if(zoomExpanded()===expand)return;
+ if(expand){
+  const r=view.getBoundingClientRect(),br=cv.getBoundingClientRect();
+  boardPlaceholder.style.width=r.width+'px';boardPlaceholder.style.height=r.height+'px';
+  boardPlaceholder.style.margin='0 auto';boardPlaceholder.classList.add('active');
+  if(!baseW){baseW=br.width/zoom;baseH=baseW*H/W}
+  view.classList.add('zoom-expanded');document.body.classList.add('board-zoomed');
+  const nr=view.getBoundingClientRect();
+  panX=br.left-nr.left;panY=br.top-nr.top;
+ }else{
+  view.classList.remove('zoom-expanded');document.body.classList.remove('board-zoomed');
+  boardPlaceholder.classList.remove('active');
+ }
+}
+function clampPan(){
+ const vw=view.clientWidth,vh=view.clientHeight,bw=baseW*zoom,bh=baseH*zoom;
+ if(zoomExpanded()){
+  // Free panning with a small visibility guard. Unlike the old centering
+  // clamp, a board smaller than the viewport can be moved anywhere.
+  const keepX=Math.min(vw*.27,bw*.35),keepY=Math.min(vh*.27,bh*.35);
+  panX=Math.max(keepX-bw,Math.min(vw-keepX,panX));
+  panY=Math.max(keepY-bh,Math.min(vh-keepY,panY));
+ }else{
+  panX=bw<=vw?(vw-bw)/2:Math.max(vw-bw,Math.min(0,panX));
+  panY=bh<=vh?(vh-bh)/2:Math.max(vh-bh,Math.min(0,panY));
+ }
+}
+function applyZoom(){
+ if(!zoomExpanded()){baseW=boardBase();baseH=baseW*H/W}
+ clampPan();cv.style.width=baseW*zoom+'px';cv.style.height=baseH*zoom+'px';
+ cv.style.left=panX+'px';cv.style.top=panY+'px';
+}
+function zoomAt(z,x,y,fromX=x,fromY=y){
+ z=Math.max(.45,Math.min(9,z));
+ const before=view.getBoundingClientRect();
+ const fromClientX=before.left+fromX,fromClientY=before.top+fromY;
+ const toClientX=before.left+x,toClientY=before.top+y;
+ const u=baseW?((fromClientX-before.left-panX)/(baseW*zoom)):.5;
+ const v=baseH?((fromClientY-before.top-panY)/(baseH*zoom)):.5;
+ if(!zoomExpanded())setZoomExpanded(true);
+ const after=view.getBoundingClientRect();zoom=z;
+ panX=toClientX-after.left-u*baseW*zoom;
+ panY=toClientY-after.top-v*baseH*zoom;
+ applyZoom();
+}
+function resetZoom(){zoom=1;setZoomExpanded(false);panX=panY=0;applyZoom()}
+function centerZoom(f){zoomAt(zoom*f,view.clientWidth/2,view.clientHeight/2)}
+$('zoomReset').onclick=resetZoom;
+$('zoomExit').onclick=e=>{e.stopPropagation();resetZoom()};
+view.addEventListener('wheel',e=>{
+ e.preventDefault();const r=view.getBoundingClientRect();
+ zoomAt(zoom*Math.exp(-e.deltaY*(e.deltaMode===1?.045:.0015)),e.clientX-r.left,e.clientY-r.top)
+},{passive:false});
+// PC: Space + drag or middle drag pans. Mobile: one-finger drag pans,
+// two-finger pinch both zooms and pans. A short click/tap still places stones.
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLInputElement)){spaceHeld=true;if(zoomExpanded())e.preventDefault()}if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.altKey){resetZoom()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space')spaceHeld=false});
+window.addEventListener('blur',()=>{spaceHeld=false});
+function pointerPair(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
+function positionToCell(clientX,clientY){const r=cv.getBoundingClientRect();return {x:Math.floor((clientX-r.left)/r.width*W),y:Math.floor((clientY-r.top)/r.height*H)}}
+function setPowerHover(clientX,clientY){
+ if(!['line','area','swap'].includes(chooseMode))return;
+ const q=positionToCell(clientX,clientY);
+ // For line/area, allow taps just outside the puzzle's grid if the
+ // effect footprint still intersects the grid itself.
+ const allowed=chooseMode==='area'?2:chooseMode==='line'?1:0;
+ hoverPoint=q.x>=-allowed&&q.x<W+allowed&&q.y>=-allowed&&q.y<H+allowed?q:null;
+ hoverCell=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
+ requestPaint();
+}
+view.addEventListener('pointerdown',e=>{
+ if(e.target===$('zoomExit'))return;
+ setPowerHover(e.clientX,e.clientY);
+ if(e.pointerType==='mouse'&&e.button!==0&&e.button!==1&&e.button!==2)return;
+ if(e.pointerType==='mouse')e.preventDefault();unlockSound();view.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){drag={x:e.clientX,y:e.clientY,px:panX,py:panY,button:e.button};gesture=e.button!==0||spaceHeld}else{gesture=true;drag=null}
+ if(gesture)view.classList.add('dragging');
+});
+view.addEventListener('pointermove',e=>{
+ setPowerHover(e.clientX,e.clientY);
+ if(!pointers.has(e.pointerId))return;
+ const old=pointers.size===2?pointerPair():null;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){const next=pointerPair(),r=view.getBoundingClientRect();zoomAt(zoom*next.d/old.d,next.x-r.left,next.y-r.top,old.x-r.left,old.y-r.top);gesture=true;view.classList.add('dragging')}
+ else if(pointers.size===1&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)>5||gesture){gesture=true;panX=drag.px+dx;panY=drag.py+dy;applyZoom();view.classList.add('dragging')}
+ }
+});
+function endPointer(e,cancel=false){
+ if(!pointers.has(e.pointerId))return;
+ const tap=!cancel&&!gesture&&pointers.size===1&&drag?.button===0;
+ pointers.delete(e.pointerId);
+ if(tap){const q=positionToCell(e.clientX,e.clientY),v=view.getBoundingClientRect();
+  if(e.clientX>=v.left&&e.clientX<v.right&&e.clientY>=v.top&&e.clientY<v.bottom){
+   if(['line','area'].includes(chooseMode))chooseTargetPoint(q.x,q.y);
+   else if(q.x>=0&&q.x<W&&q.y>=0&&q.y<H)clickBoard(idx(q.x,q.y));
+  }
+ }
+ if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,px:panX,py:panY,button:0};gesture=true}
+ else if(!pointers.size){drag=null;gesture=false;view.classList.remove('dragging')}
+}
+view.addEventListener('pointerleave',()=>{if(hoverPoint!==null&&!pointers.size){hoverCell=null;hoverPoint=null;requestPaint()}});
+view.addEventListener('pointerup',e=>endPointer(e));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));
+view.addEventListener('contextmenu',e=>e.preventDefault());
+// Enable area effects in a narrow, immediately adjacent band outside the
+// normal board viewport (without stealing touches from the tool bar/tray).
+document.addEventListener('pointermove',e=>{
+ if(!['line','area'].includes(chooseMode)||view.contains(e.target))return;
+ const r=view.getBoundingClientRect(),v=positionToCell(e.clientX,e.clientY);
+ const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
+ if(e.clientX>=r.left-margin&&e.clientX<r.right+margin&&e.clientY>=r.top-margin&&e.clientY<r.bottom+margin)setPowerHover(e.clientX,e.clientY);
+ else if(hoverPoint){hoverPoint=null;hoverCell=null;requestPaint()}
+});
+document.addEventListener('pointerup',e=>{
+ if(!['line','area'].includes(chooseMode)||view.contains(e.target))return;
+ if(e.target.closest('button,.item-bar,.item-palette,.tray,nav,header'))return;
+ const r=view.getBoundingClientRect(),q=positionToCell(e.clientX,e.clientY);
+ const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
+ if(e.clientX>=r.left-margin&&e.clientX<r.right+margin&&e.clientY>=r.top-margin&&e.clientY<r.bottom+margin)chooseTargetPoint(q.x,q.y);
+});
+new ResizeObserver(()=>applyZoom()).observe(view);
+// Sequential progression: stage buttons are intentionally absent.
+function updateStages(){}
+$('devAutoAll').onclick=()=>{
+ if(devAllRunning){stopDevAll();sel=null;render();return}
+ if($('splash')&&!$('splash').hidden)return;
+ stopAuto();devAllRunning=true;devRunEpoch++;updateDevButton();
+ configure(0);startDevAuto();
+};
+$('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').classList.toggle('muted',!soundEnabled);$('sound').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){unlockSound();pop()}};
+$('close').onclick=hideModal;$('modal').onclick=e=>{};$('next').onclick=()=>{if(done&&level<LEVELS.length-1)configure(level+1)};$('reset').onclick=()=>{if(done)return;if(devAllRunning)stopDevAll();fresh()};
+
+// Compare complete legal solution paths; retain the shortest among the tested strategies.
+function solvePath(target,board,tray,W,H,capacity=72){
+ const active=target.map((c,i)=>c?i:-1).filter(i=>i>=0), adj=target.map((_,i)=>{let a=[],x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)a.push((y+dy)*W+x+dx);return a});
+ function run(mode,limit){let b=board.slice(),t=tray.filter(Boolean),path=[],remaining=active.filter(i=>b[i]!==target[i]).length;
+ function flood(i,ok,seen){let a=[i];seen.add(i);let dist=k=>Math.hypot(k%W-i%W,(k/W|0)-(i/W|0));for(let j=0;j<a.length;j++)for(let k of (b[i]?adj[a[j]]:adj[a[j]].slice().sort((x,y)=>dist(x)-dist(y)||x-y)))if(!seen.has(k)&&ok(k)){seen.add(k);a.push(k)}return a}
+ while(remaining>0&&path.length<limit){let hs=new Map(),ss=new Map(),seen=new Set();
+ for(let i of active){if(b[i]||seen.has(i))continue;let c=target[i],a=flood(i,j=>!b[j]&&target[j]===c,seen);if(!hs.has(c))hs.set(c,[]);hs.get(c).push(a)}
+ seen=new Set();for(let i of active){let c=b[i];if(!c||c===target[i]||seen.has(i))continue;let a=flood(i,j=>b[j]===c&&target[j]!==c,seen);a=a.filter(j=>target[j]===target[i]).concat(a.filter(j=>target[j]!==target[i]));if(!ss.has(c))ss.set(c,[]);ss.get(c).push(a)}
+ let best=null;function offer(from,a,to,d,c){let k=Math.min(a.length,d.length);if(!k)return;let sourceDone=k===a.length,destDone=k===d.length,score;
+ if(to==='b'){score=10000+k*(mode===2?1:4)+(sourceDone?(mode===1?12:2):0)+(destDone?(mode===1?10:2):0)+(from==='t'?(mode===0?3:mode===3?16:0):0);if(from==='b'&&mode===2)score+=8;if(mode===4)score=10000+k+(from==='t'?5000:0);}
+ else{let demand=0,counts=new Map();for(let i of a.slice(0,k))counts.set(target[i],(counts.get(target[i])||0)+1);for(let [v,n] of counts){let available=(ss.get(v)||[]).reduce((m,g)=>Math.max(m,g.length),0);available=Math.max(available,t.filter(z=>z===v).length);demand+=Math.min(available,n)}score=k*(mode===1?1:4)+demand*(mode===2?6:2)+(sourceDone?3:0)-(t.includes(c)?0:mode===3?8:0);if(mode===4)score=k}
+ if(mode>=5){
+  const variant=mode-5;
+  if(to==='b'){
+   const weight=[11,2,7,5,12,3,8][variant];
+   score=10000+k*weight+(sourceDone?[18,3,9,14,7,2,15][variant]:0)
+      +(destDone?[3,17,11,2,18,12,5][variant]:0)
+      +(from==='t'?[9,0,14,6,12,3,16][variant]:0)
+      +((a[0]*29+d[0]*17+variant*7)%113)*.00001;
+  }else{
+   score=k*[2,4,1,8,3,9,5][variant]+[...new Set(a.slice(0,k).map(i=>target[i]))].reduce((z,v)=>z+Math.min(k,t.filter(x=>x===v).length+(ss.get(v)||[]).reduce((m,g)=>Math.max(m,g.length),0)),0)*[8,2,11,3,7,4,9][variant]
+     +(sourceDone?4:0)+(t.includes(c)?3:0);
+   if(mode>=9){
+    // A tray move may open an entire useful destination region. Compare it
+    // with direct moves instead of waiting until direct moves are impossible.
+    let useful=0;
+    for(const i of a.slice(0,k))if(t.includes(target[i])||ss.has(target[i]))useful++;
+    if(useful>=2&&useful>=Math.ceil(k*.5))score+=10010+useful*[7,11,14][(mode-9)%3];
+   }
+  }
+ }
+ if(!best||score>best.score)best={from,a,to,d,c,k,score};}
+ for(let [c,groups] of hs){let ta=t.map((v,i)=>v===c?i:-1).filter(i=>i>=0);for(let d of groups){if(ta.length)offer('t',ta,'b',d,c);for(let a of ss.get(c)||[])offer('b',a,'b',d,c)}}
+ if((!best||mode>=9)&&t.length<capacity){let d=Array.from({length:capacity-t.length},(_,i)=>i);for(let [c,groups] of ss)for(let a of groups)offer('b',a,'t',d,c)}
+ if(!best)return null;let {from,a,to,d,c,k}=best;path.push({from:from==='b'?'board':'tray',i:a[0],color:c,to:to==='b'?'board':'tray',j:to==='b'?d[0]:t.length});
+ if(from==='b')for(let i of a.slice(0,k))b[i]=null;else{let set=new Set(a.slice(0,k));t=t.filter((_,i)=>!set.has(i))}
+ if(to==='b'){for(let i of d.slice(0,k))b[i]=c;remaining-=k}else{t.push(...Array(k).fill(c));let groups=new Map();for(let v of t){if(!groups.has(v))groups.set(v,[]);groups.get(v).push(v)}t=[...groups.values()].flat()}
+ }return remaining===0?path:null}
+ let best=null;for(let mode=0;mode<12;mode++){let p=run(mode,best?best.length:active.length*3+1);if(p&&(!best||p.length<best.length))best=p}return best;
+}
+let devAllRunning=false,devTransitionTimer=0,devRunEpoch=0;
+function updateDevButton(){const b=$('devAutoAll');b.classList.toggle('running',devAllRunning);b.setAttribute('aria-pressed',String(devAllRunning));b.title=devAllRunning?'開発者：全ステージ自動（4倍速）を停止':'開発者：stage01から全ステージを4倍速で自動プレイ'}
+function stopDevAll(){devAllRunning=false;devRunEpoch++;clearTimeout(devTransitionTimer);devTransitionTimer=0;stopAuto();updateDevButton()}
+function startDevAuto(){if(!devAllRunning||done)return;closePalette();unlockSound();autoStones=0;autoMoved=0;autoActions=0;autoState='running';route=[];autoRecovery=0;startMotionAudit('auto');autoUI();autoTimer=setTimeout(autoTick,30)}
+function queueDeveloperNext(){
+ if(!devAllRunning)return;
+ const epoch=devRunEpoch;
+ clearTimeout(devTransitionTimer);
+ devTransitionTimer=setTimeout(()=>{
+  if(!devAllRunning||epoch!==devRunEpoch)return;
+  if(level>=LEVELS.length-1){stopDevAll();return}
+  configure(level+1);
+  if(devAllRunning)startDevAuto();
+ },250);
+}
+let autoState='idle',autoTimer=0,autoInternal=false,autoPlan=null,route=[],autoRecovery=0;
+function autoUI(){const isRunning=autoState==='running';$('autoStart').setAttribute('aria-pressed',String(isRunning));$('autoStart').setAttribute('aria-label',isRunning?'オートプレイを停止':'オートプレイを開始');$('autoStart').title='オート：1回最大48マスを正解配置。再度押すと停止';$('autoStart').classList.toggle('running',isRunning);updateItemButtons()}
+function speed(){return devAllRunning?4:1}
+function stopAuto(){if(activeMotionAudit?.kind==='auto')finishMotionAudit(autoStones);autoRecovery=0;clearTimeout(autoTimer);autoTimer=0;autoPlan=null;route=[];autoState='idle';STEP_MS=22;FLIGHT_MS=145;SLIDE_MS=180;autoUI();if(lastMotionAudit?.kind==='auto')updateAuditTooltip(lastMotionAudit)}
+function chooseAuto(){if(!route.length)route=solvePath(target,board,tray,W,H,TRAY_SIZE)||[];return route.shift()||null}
+function performAuto(p){
+ if(p.from==='board'){if(board[p.i]!==p.color||board[p.i]===target[p.i])return false;selectBoard(p.i)}
+ else{const i=tray.indexOf(p.color);if(i<0)return false;selectTrayColor(i)}
+ if(!sel?.ids.length||sel.color!==p.color)return false;
+ const remainingMotion=devAllRunning?Infinity:AUTO_MOTION_LIMIT-autoMoved;
+ const remainingRepairs=devAllRunning?Infinity:AUTO_STONE_LIMIT-autoStones;
+ const perAction=p.to==='tray'?Math.min(16,remainingMotion):Math.min(devAllRunning?48:remainingRepairs,remainingMotion);
+ sel.ids=sel.ids.slice(0,Math.max(0,perAction));if(!sel.ids.length)return false;
+ const ids=p.to==='board'?destinations(p.j,p.color):tray.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ const before=sel.ids.length,k=Math.min(before,ids.length);
+ const correctBefore=cells.filter(i=>board[i]===target[i]).length;
+ const ok=transfer(p.to,ids)===true;
+ if(ok){
+  autoMoved+=k;
+  const correctAfter=cells.filter(i=>board[i]===target[i]).length;
+  autoStones+=Math.max(0,correctAfter-correctBefore);
+  autoActions++;
+  if(k<before||p.to==='tray'||k===perAction)route=[];
+ }
+ return ok;
+}
+function autoTick(){if(autoState!=='running')return;if(done){stopAuto();return}if(!devAllRunning&&(autoStones>=AUTO_STONE_LIMIT||autoActions>=36||autoMoved>=AUTO_MOTION_LIMIT)){stopAuto();sel=null;render();return}if(pending.size){autoTimer=setTimeout(autoTick,35);return}const p=chooseAuto();if(!p){stopAuto();if(devAllRunning)stopDevAll();setMsg('オートの進行先が見つかりません');return}autoPlan=p;if(p.from==='board'){if(board[p.i]===p.color)selectBoard(p.i);else sel=null}else{const i=tray.indexOf(p.color);if(i>=0)selectTrayColor(i);else sel=null}render();setMsg('オートプレイ中');autoTimer=setTimeout(()=>{if(autoState!=='running'||autoPlan!==p)return;let v=speed();STEP_MS=22/v;FLIGHT_MS=145/v;SLIDE_MS=180/v;autoInternal=true;let ok=false;
+ try{ok=performAuto(p)}catch(err){console.error('Auto move:',err)}finally{autoInternal=false;STEP_MS=22;FLIGHT_MS=145;SLIDE_MS=180}
+ if(!ok){route=[];sel=null;autoRecovery++;if(autoRecovery>2){stopAuto();if(devAllRunning)stopDevAll();setMsg('オートを継続できません。手動操作またはリセットをお試しください');return}}
+ else autoRecovery=0;
+ if(autoState==='running')autoTimer=setTimeout(autoTick,Math.max(35,180/v));},Math.max(50,220/speed()))}
+$('autoStart').onclick=()=>{if(devAllRunning||powerMode)return;if(autoState==='running'){stopAuto();sel=null;render();setMsg('');return}if(done||stock.auto<=0)return;closePalette();unlockSound();stock.auto--;autoStones=0;autoMoved=0;autoActions=0;autoState='running';startMotionAudit('auto');autoUI();setMsg('オート手順を計算中');autoTimer=setTimeout(autoTick,30)};
+
+// v0.27 power-item controller. All four powers share the normal board/tray state,
+// a continuous multi-stone flight stream and the same move counter. This trial has no stock limits.
+const COLOR_LABELS={K:'輪郭',H:'濃ピンク',R:'ピンク',L:'淡ピンク',W:'白',Y:'黄',O:'オレンジ',A:'赤茶',B:'水色',U:'青',C:'薄水色',G:'黄緑',N:'緑',E:'クリーム',D:'茶',Q:'赤',S:'紫',V:'紺'};
+let powerMode=null,powerColor=null,powerTimer=0,powerMoved=0,chooseMode=null;
+let lineAxis='row',swapFirst=null,chainSeen=new Set(),chainPrevious=null,chainCycles=0,hoverCell=null,hoverPoint=null,releaseColumn=null;
+const STOCK_LIMIT={auto:Infinity,color:Infinity,magnet:Infinity};let stock={...STOCK_LIMIT};const AUTO_STONE_LIMIT=48,AUTO_MOTION_LIMIT=144,MANUAL_REPAIR_LIMIT=24,AREA_REPAIR_LIMIT=25,LINE_REPAIR_LIMIT=Infinity,COLOR_STONE_LIMIT=MANUAL_REPAIR_LIMIT,MAGNET_STONE_LIMIT=16;let autoStones=0,autoMoved=0,autoActions=0;
+function resetStocks(){stock={...STOCK_LIMIT};autoStones=0;autoMoved=0;autoActions=0;updateItemButtons()}
+function stockDot(id,kind){const b=$(id);if(!b)return;const el=b.querySelector('.item-stock');if(el)el.remove()}
+function updateItemButtons(){
+ const ids=['itemColor','itemLine','itemArea','itemSwap'];
+ for(const id of ids){const b=$(id);if(!b)continue;const kind=id==='itemColor'?'color':id==='itemMagnet'?'magnet':null;const noStock=kind&&stock[kind]<=0;
+  b.disabled=done||!!powerMode||autoState==='running'||!!noStock;b.classList.toggle('exhausted',!!noStock)}
+ $('autoStart').disabled=done||!!powerMode||(stock.auto<=0&&autoState!=='running');$('autoStart').classList.toggle('exhausted',stock.auto<=0);
+ for(const id of ids){const b=$(id);const mapped={itemColor:'color',itemLine:'line',itemArea:'area',itemSwap:'swap'}[id];if(!b)continue;b.classList.toggle('running',powerMode===mapped);b.classList.toggle('armed',chooseMode===mapped)}
+ stockDot('autoStart','auto');stockDot('itemColor','color');
+}
+function alignPalette(){
+ const pal=$('itemPalette');if(pal.hidden)return;
+ const owner={color:'itemColor',line:'itemLine',area:'itemArea',swap:'itemSwap'}[chooseMode];
+ const anchor=(owner&&$(owner))||$('itemBar');
+ const gameRect=document.querySelector('.game').getBoundingClientRect();
+ const anchorRect=anchor.getBoundingClientRect();
+ const width=pal.offsetWidth||100;
+ const pad=6;
+ // Position in document coordinates relative to .game; clamp only at viewport edges.
+ const center=anchorRect.left+anchorRect.width/2-gameRect.left;
+ const maxLeft=Math.max(pad,Math.min(document.documentElement.clientWidth,gameRect.width)-width-pad);
+ const x=Math.max(pad,Math.min(maxLeft,center-width/2));
+ const y=Math.max(0,anchorRect.top-gameRect.top-pal.offsetHeight-5);
+ pal.style.setProperty('left',x+'px','important');
+ pal.style.setProperty('top',y+'px','important');
+ pal.style.setProperty('--anchor-x',Math.max(10,Math.min(width-10,center-x))+'px');
+}
+function showPalette(){const pal=$('itemPalette');pal.hidden=false;requestAnimationFrame(alignPalette)}
+window.addEventListener('resize',()=>{if(!$('itemPalette').hidden)alignPalette()});
+function markColumn(){for(let i=0;i<slots.length;i++)slots[i].classList.toggle('column-preview',chooseMode==='release'&&i<12)}
+function closePalette(){chooseMode=null;swapFirst=null;$('itemPalette').hidden=true;$('itemPalette').classList.remove('compact');$('paletteGrid').replaceChildren();hoverCell=null;hoverPoint=null;releaseColumn=null;markColumn();if(sel?.itemPreview)sel=null;updateItemButtons();requestPaint()}
+function stopPower(quiet=false){clearTimeout(powerTimer);powerTimer=0;const count=powerMoved,mode=powerMode;if(mode&&activeMotionAudit?.kind===mode)finishMotionAudit(count);powerMode=null;powerColor=null;powerMoved=0;updateItemButtons();if(!quiet&&mode){const completed={color:'マスを修復',magnet:'石を回収',release:'石を投入',line:'マスを修復',area:'マスを修復',swap:'石を移動'}[mode]||'対象を処理';setMsg(count?count+' '+completed:'配置できる石がありません')}}
+function chooseColors(mode){
+ if(done||powerMode||autoState==='running'||stock[mode]<=0)return;
+ if(chooseMode===mode){closePalette();return}
+ closePalette();chooseMode=mode;
+ $('itemPalette').classList.remove('compact');$('paletteTitle').textContent='';
+ const counts=new Map();for(const i of cells){const c=board[i];if(c&&c!==target[i])counts.set(c,(counts.get(c)||0)+1)}
+ if(mode==='color')for(const c of tray)if(c)counts.set(c,(counts.get(c)||0)+1);
+ const ordered=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ $('paletteGrid').replaceChildren();
+ for(const [c,count] of ordered){const b=document.createElement('button');b.className='palette-choice';b.type='button';b.setAttribute('aria-label',COLOR_LABELS[c]||c);
+   const chip=document.createElement('b');chip.style.background=C[c];b.append(chip);b.onclick=()=>startPower(mode,c);$('paletteGrid').append(b)}
+ if(ordered.length)showPalette();else closePalette();
+}
+function startPower(mode,color=null){
+ if(done||powerMode||autoState==='running'||(stock[mode]!==undefined&&stock[mode]<=0))return false;
+ if(!['color','magnet','release'].includes(mode))return false;
+ if((mode==='color'||mode==='magnet')&&(!C[color]||(!cells.some(i=>board[i]===color&&board[i]!==target[i])&&(mode==='magnet'||!tray.includes(color))))){setMsg('対象の石がありません');return false}
+ closePalette();sel=null;unlockSound();
+ if(mode==='magnet'&&!tray.includes(null)){setMsg('トレーが満杯です');return false}
+ if(mode==='release'&&!canRelease()){setMsg('トレーに今すぐ置ける石がありません');return false}
+ if(stock[mode]!==undefined)stock[mode]--;powerMode=mode;powerColor=color;powerMoved=0;startMotionAudit(mode);setMsg({color:'指定色を正解位置へ配置中',magnet:'不正解の石を回収中',release:'トレー内の石を配置中'}[mode]);updateItemButtons();render();
+ powerTimer=setTimeout(powerTick,40);return true
+}
+function canRelease(){return cells.some(i=>!board[i]&&tray.some((c,j)=>j<12&&c===target[i]))}
+function finishPower(){if(powerMode==='color'&&powerColor&&powerMoved<COLOR_STONE_LIMIT&&cells.some(i=>target[i]===powerColor&&board[i]!==powerColor)){stopPower(true);return}stopPower(false);render()}
+// v0.30: Item flights use the same continuous 22ms stream as a normal
+// multi-stone transfer. Board swaps and tray transfers are planned first,
+// then all stones fly in a single overlapped wave with no one-at-a-time waits.
+function powerColorWave(c){
+ const wanted=cells.filter(i=>target[i]===c&&board[i]!==c);
+ if(!wanted.length)return false;
+ const limit=Math.min(COLOR_STONE_LIMIT-powerMoved,wanted.length);
+ const now=performance.now(),state={reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,serial:0};
+ const outgoing=new Set(),returned=[],protectedCells=new Set(wanted);
+ let fixed=0;
+ for(const dest of wanted){
+  if(fixed>=limit||board[dest]===c)continue;
+  protectedCells.delete(dest);
+  // Use an incorrect board stone first. Do not break correctly placed stones.
+  const src=choosePowerSource(c,dest);
+  const traySrc=src===undefined?tray.findIndex((v,i)=>v===c&&!outgoing.has(i)):-1;
+  if(src===undefined&&traySrc<0)continue;
+  if(placePowerStone(src===undefined?'tray':'board',src===undefined?traySrc:src,dest,now,state,outgoing,returned,protectedCells))fixed++;
+ }
+ if(outgoing.size||returned.length){
+  const kept=[];for(let i=0;i<TRAY_SIZE;i++)if(tray[i]&&!outgoing.has(i))kept.push(take('tray',i,tray[i]));
+  packTray(kept.concat(returned),now,state.reduced,now+state.serial*STEP_MS+FLIGHT_MS+28);
+ }
+ moves+=fixed;powerMoved+=fixed;
+ return fixed>0;
+}
+function powerMagnetStep(c){
+ if(powerMoved>=MAGNET_STONE_LIMIT)return false;
+ const i=cells.find(i=>board[i]===c&&board[i]!==target[i]);if(i===undefined)return false;
+ const open=tray.map((v,j)=>v===null?j:-1).filter(j=>j>=0);if(!open.length)return false;
+ sel={source:'board',ids:cluster(i).slice(0,MAGNET_STONE_LIMIT-powerMoved),color:c};const amount=Math.min(sel.ids.length,open.length);if(!amount)return false;const ok=transfer('tray',open);if(ok)powerMoved+=amount;return !!ok
+}
+function powerReleaseWave(){
+ // Collect ALL colors and connected destination clusters before starting any
+ // animation. Each color keeps its natural same-color destination grouping;
+ // across colors the 22ms launches continue without a pause.
+ const sources=new Map();
+ for(let i=0;i<Math.min(12,TRAY_SIZE);i++)if(tray[i]){
+  const c=tray[i];if(!sources.has(c))sources.set(c,[]);sources.get(c).push(i);
+ }
+ const assignments=[],reserved=new Set();let groupCount=0;
+ while(true){
+  let best=null;
+  for(const [c,slots] of sources){
+   if(!slots.length)continue;
+   const seen=new Set();
+   for(const i of cells){
+    if(seen.has(i)||board[i]||target[i]!==c||reserved.has(i))continue;
+    const group=destinations(i,c).filter(j=>!reserved.has(j));
+    for(const j of group)seen.add(j);
+    const num=Math.min(slots.length,group.length);
+    if(num&&(!best||num>best.num))best={c,group,num};
+   }
+  }
+  if(!best)break;
+  const slots=sources.get(best.c);
+  for(let j=0;j<best.num;j++){assignments.push({src:slots.shift(),to:best.group[j],c:best.c});reserved.add(best.group[j])}
+  groupCount++;
+ }
+ if(!assignments.length)return false;
+ const now=performance.now(),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const outgoing=new Set(assignments.map(a=>a.src));
+ const stones=assignments.map(a=>take('tray',a.src,a.c));
+ const retained=[];
+ for(let i=0;i<TRAY_SIZE;i++)if(tray[i]&&!outgoing.has(i))retained.push(take('tray',i,tray[i]));
+ for(const a of assignments)board[a.to]=a.c;
+ // A single repack prevents repeated row-by-row tray shuffling.
+ packTray(retained,now,reduced,now+assignments.length*STEP_MS+FLIGHT_MS+28);
+ if(!reduced)assignments.forEach((a,j)=>queueMove(stones[j],'board',a.to,now+j*STEP_MS,'flight'));
+ moves+=groupCount;powerMoved+=assignments.length;
+ return true;
+}
+function powerTick(){
+ powerTimer=0;if(!powerMode)return;
+ if(pending.size){powerTimer=setTimeout(powerTick,30);return}
+ if(done){stopPower(true);return}
+ if(powerMode==='color'){
+  if(powerMoved>=COLOR_STONE_LIMIT){finishPower();return}
+  if(!powerColorWave(powerColor)){finishPower();return}
+  render();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(flightFrame)cancelAnimationFrame(flightFrame);tickFlights(performance.now())}
+ }else if(powerMode==='magnet'){
+  if(powerMoved>=MAGNET_STONE_LIMIT){finishPower();return}
+  if(!powerMagnetStep(powerColor)){finishPower();return}
+ }else if(powerMode==='release'){
+  // Exactly ONE original top row per activation. A tray repack must not turn
+  // this into an unlimited multi-row release.
+  if(powerMoved>0){finishPower();return}
+  if(!powerReleaseWave()){finishPower();return}
+  render();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(flightFrame)cancelAnimationFrame(flightFrame);tickFlights(performance.now())}
+ }else if(powerMode==='chain'){
+  if(chainCycles>=3){finishPower();return}
+  const c=chainNextColor();
+  if(!c){finishPower();return}
+  chainSeen.add(c);chainPrevious=c;chainCycles++;
+  if(!powerColorWave(c)&&chainCycles===1){finishPower();return}
+  render();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(flightFrame)cancelAnimationFrame(flightFrame);tickFlights(performance.now())}
+ }else if(['line','area','swap'].includes(powerMode)){
+  finishPower();return;
+ }
+ powerTimer=setTimeout(powerTick,55)
+}
+// v0.31: Targeted power modes and rigid no-layout-shift popup.
+function popupError(text){let e=$('paletteGrid').querySelector('.palette-error');if(!e){e=document.createElement('div');e.className='palette-error';e.style.gridColumn='1/-1';$('paletteGrid').append(e)}e.textContent=text}
+function openTargetMode(mode){
+ if(done||powerMode||autoState==='running')return;
+ if(chooseMode===mode){closePalette();render();return}
+ closePalette();chooseMode=mode;sel=null;lineAxis='row';hoverCell=null;hoverPoint=null;
+ $('itemPalette').classList.add('compact');$('paletteTitle').textContent='';$('paletteGrid').replaceChildren();
+ if(mode==='line'){
+  const opts=document.createElement('div');opts.className='mode-options';
+  for(const [v,icon] of [['row','━'],['col','┃']]){
+   const b=document.createElement('button');b.textContent=icon;b.title=v==='row'?'横1列':'縦1列';b.setAttribute('aria-label',b.title);b.className=v===lineAxis?'active':'';
+   b.onclick=()=>{lineAxis=v;for(const child of opts.children)child.classList.toggle('active',child===b);requestPaint()};opts.append(b)
+  }$('paletteGrid').append(opts)
+ }
+ // Area repair and cluster shift do not need a floating panel. Their
+ // affected cells appear on the board itself, tracking the pointer.
+ if(mode==='line')showPalette();else $('itemPalette').hidden=true;
+ updateItemButtons();render();
+}
+// Fix only chosen target cells. Every piece is taken from the actual board/tray,
+// and displaced pieces exchange with the source or return to a tray slot.
+// No stones are created/deleted; tray never grows beyond capacity.
+function fixTargetCells(indices,mode='area'){
+ const cap=mode==='line'?LINE_REPAIR_LIMIT:mode==='area'?AREA_REPAIR_LIMIT:MANUAL_REPAIR_LIMIT;
+ const wanted=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<board.length&&target[i]&&board[i]!==target[i]).slice(0,cap);
+ if(!wanted.length)return 0;
+ const now=performance.now(),state={reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,serial:0};
+ const outgoing=new Set(),returned=[],protectedCells=new Set(wanted);
+ let fixed=0;
+ for(const dest of wanted){
+  protectedCells.delete(dest);
+  const color=target[dest];if(board[dest]===color)continue;
+  let src=choosePowerSource(color,dest,new Set(wanted));
+  if(src===undefined)src=choosePowerSource(color,dest);
+  const t=src===undefined?tray.findIndex((v,i)=>v===color&&!outgoing.has(i)):-1;
+  if(src===undefined&&t<0)continue;
+  if(placePowerStone(src===undefined?'tray':'board',src===undefined?t:src,dest,now,state,outgoing,returned,protectedCells))fixed++;
+ }
+ if(outgoing.size||returned.length){
+  const retained=[];for(let i=0;i<TRAY_SIZE;i++)if(tray[i]&&!outgoing.has(i))retained.push(take('tray',i,tray[i]));
+  packTray(retained.concat(returned),now,state.reduced,now+state.serial*STEP_MS+FLIGHT_MS+28);
+ }
+ moves+=fixed;powerMoved+=fixed;
+ return fixed;
+}
+function swapClusters(a,b){
+ if(!a.length||a.length!==b.length||board[a[0]]===board[b[0]])return 0;
+ const c1=board[a[0]],c2=board[b[0]],now=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stonesA=a.map(i=>take('board',i,c1)),stonesB=b.map(i=>take('board',i,c2));
+ for(let j=0;j<a.length;j++){board[a[j]]=c2;board[b[j]]=c1}
+ if(!reduced)for(let j=0;j<a.length;j++){
+  queueMove(stonesA[j],'board',b[j],now+j*STEP_MS,'flight');
+  queueMove(stonesB[j],'board',a[j],now+j*STEP_MS+STEP_MS*.45,'flight');
+ }
+ moves++;powerMoved+=a.length*2;
+ return a.length*2;
+}
+
+// When a repaired tile is occupied, choose the donor stone so its vacated
+// slot is near the DISPLACED stone's color cluster. This matters most on the
+// fully occupied starting board, where the donor vacancy may be the only blank.
+function choosePowerSource(color,dest,avoid=new Set()){
+ const wantedDisplaced=board[dest];
+ const choices=cells.filter(i=>i!==dest&&board[i]===color&&board[i]!==target[i]&&!avoid.has(i));
+ if(!choices.length)return undefined;
+ const peers=wantedDisplaced?cells.filter(i=>i!==dest&&board[i]===wantedDisplaced&&board[i]!==target[i]):[];
+ const rank=i=>{
+  const same=peers.length?neighbors(i).filter(j=>j!==dest&&board[j]===wantedDisplaced).length:0;
+  const near=peers.length?Math.min(...peers.map(j=>boardDistance(j,i))):0;
+  return same*10000-near*20-boardDistance(dest,i)*.4;
+ };
+ choices.sort((a,b)=>rank(b)-rank(a)||a-b);
+ return choices[0];
+}
+// Never scatter displaced gems across remote same-color target cells.
+// First use an EMPTY, still-incorrect cell next to existing stones of the same
+// color. Only when no empty incorrect cells exist may a chain exchange occur.
+function relocationSite(color,from,visited,protectedCells,emptyOnly=true){
+ const fx=from%W,fy=Math.floor(from/W);
+ const options=cells.filter(i=>!visited.has(i)&&!protectedCells.has(i)&&board[i]!==target[i]&&
+   (emptyOnly?board[i]===null:board[i]!==null));
+ if(!options.length)return undefined;
+ const score=i=>{
+  const a=neighbors(i),x=i%W,y=Math.floor(i/W);
+  const adjacentSame=a.filter(j=>board[j]===color).length;
+  const adjacentWrongSame=a.filter(j=>board[j]===color&&board[j]!==target[j]).length;
+  const nearFutureGroup=a.filter(j=>target[j]===color).length;
+  const vacancyNeighbor=a.filter(j=>board[j]===null&&target[j]).length;
+  const matchingTarget=target[i]===color?1:0;
+  const distance=Math.hypot(x-fx,y-fy);
+  // Lexicographic prioritization, not arbitrary long-distance color-matching:
+  // real adjacent groups > matching color target > distance to the source.
+  return adjacentSame*10000+adjacentWrongSame*1100+matchingTarget*250+
+    nearFutureGroup*65+vacancyNeighbor*2-distance*4;
+ };
+ options.sort((a,b)=>score(b)-score(a)||a-b);
+ return options[0];
+}
+function routeDisplaced(displaced,oldSite,vacated,now,state,returned,protectedCells=new Set()){
+ let carry=displaced,here=oldSite;
+ const visited=new Set([oldSite]);
+ let hops=0;
+ while(carry){
+  carry.displaced=true;
+  // A flight to a free incorrect cell is preferred even if its target color is
+  // different. This eliminates most of the visually chaotic swap cascades.
+  const empty=relocationSite(carry.color,here,visited,protectedCells,true);
+  if(empty!==undefined){
+   board[empty]=carry.color;
+   if(!state.reduced)queueMove(carry,'board',empty,now+state.serial++*STEP_MS,'flight');
+   return;
+  }
+  if(vacated!==null&&board[vacated]===null&&target[vacated]){
+   board[vacated]=carry.color;
+   if(!state.reduced)queueMove(carry,'board',vacated,now+state.serial++*STEP_MS,'flight');
+   return;
+  }
+  // Exceptional case: no uncorrect empty cell (such as a full board with a
+  // tray-origin stone). Exchange only with another INCORRECT stone.
+  if(hops>=5)break;
+  const next=relocationSite(carry.color,here,visited,protectedCells,false);
+  if(next===undefined)break;
+  const other=take('board',next,board[next]);other.displaced=true;
+  board[next]=carry.color;
+  if(!state.reduced)queueMove(carry,'board',next,now+state.serial++*STEP_MS,'flight');
+  visited.add(next);here=next;carry=other;hops++;
+ }
+ // The tray is used only when there is no legal blank incorrect cell; if the
+ // triggering stone came from the tray, its vacated slot provides capacity.
+ carry.displaced=true;carry.order=state.serial++;returned.push(carry);
+}
+function placePowerStone(kind,src,dest,now,state,outgoingTray,returned,protectedCells=new Set()){
+ const color=kind==='board'?board[src]:tray[src];
+ if(!color||target[dest]!==color||board[dest]===color)return false;
+ const moving=take(kind,src,color);
+ const old=board[dest],displaced=old?take('board',dest,old):null;
+ if(kind==='board')board[src]=null;else outgoingTray.add(src);
+ board[dest]=color;
+ if(!state.reduced)queueMove(moving,'board',dest,now+state.serial++*STEP_MS,'flight');
+ if(displaced)routeDisplaced(displaced,dest,kind==='board'?src:null,now,state,returned,protectedCells);
+ return true;
+}
+const SHIFT_LIMIT=MANUAL_REPAIR_LIMIT;
+function shiftPlanFor(i){
+ const raw=cluster(i);if(!raw.length)return {sources:[],targets:[]};
+ const color=board[i],sources=raw.slice(0,SHIFT_LIMIT);
+ const available=cells.filter(j=>target[j]===color&&board[j]!==color);
+ const seen=new Set(),groups=[];
+ for(const j of available){if(seen.has(j))continue;
+  const region=[j];seen.add(j);
+  for(let z=0;z<region.length;z++)for(const k of neighbors(region[z]))if(!seen.has(k)&&target[k]===color&&board[k]!==color){seen.add(k);region.push(k)}
+  groups.push(region);
+ }
+ const cx=sources.reduce((sum,j)=>sum+j%W,0)/sources.length;
+ const cy=sources.reduce((sum,j)=>sum+Math.floor(j/W),0)/sources.length;
+ const dist=j=>Math.hypot(j%W-cx,Math.floor(j/W)-cy);
+ groups.sort((a,b)=>dist(a[0])-dist(b[0])||b.length-a.length);
+ const targets=groups.flat().slice(0,sources.length);
+ // Pair each repaired destination with a donor vacancy near the color of its
+ // displaced piece rather than pairing distant clusters by array index.
+ const remaining=sources.slice();const paired=[];
+ for(const dest of targets){
+  const displaced=board[dest];const peers=cells.filter(i=>i!==dest&&displaced&&board[i]===displaced&&board[i]!==target[i]);
+  const rank=i=>neighbors(i).filter(j=>j!==dest&&board[j]===displaced).length*10000-(peers.length?Math.min(...peers.map(j=>boardDistance(i,j)))*20:0)-boardDistance(i,dest)*.4;
+  remaining.sort((a,b)=>rank(b)-rank(a)||a-b);
+  paired.push(remaining.shift());
+ }
+ return {sources:paired,targets};
+}
+function shiftCluster(sourceIds){
+ if(!sourceIds.length)return 0;
+ const {sources,targets}=shiftPlanFor(sourceIds[0]);
+ if(!sources.length)return 0;
+ const now=performance.now(),state={reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,serial:0};
+ const returned=[],outgoing=new Set(),protectedCells=new Set([...sources,...targets]),sourceColor=board[sourceIds[0]];
+ let moved=0;
+ for(let j=0;j<sources.length;j++){
+  const src=sources[j],dest=targets[j];
+  if(board[src]!==sourceColor||board[dest]===target[dest])continue;
+  protectedCells.delete(src);protectedCells.delete(dest);
+  if(placePowerStone('board',src,dest,now,state,outgoing,returned,protectedCells))moved++;
+ }
+ // A board-origin power must never create extra tray stones.
+ if(returned.length){const kept=[];for(let j=0;j<TRAY_SIZE;j++)if(tray[j])kept.push(take('tray',j,tray[j]));packTray(kept.concat(returned),now,state.reduced,now+state.serial*STEP_MS+FLIGHT_MS+28)}
+ if(moved){moves++;powerMoved+=moved}
+ return moved;
+}
+
+function beginTargetPower(mode,fn,initColor=null){
+ if(done||powerMode||autoState==='running')return false;
+ closePalette();sel=null;unlockSound();powerMode=mode;powerColor=initColor;powerMoved=0;startMotionAudit(mode);
+ chainSeen.clear();chainPrevious=initColor;chainCycles=0;
+ let count=0;
+ if(fn)count=fn();
+ if(fn&&!count){finishMotionAudit(0);powerMode=null;powerColor=null;updateItemButtons();setMsg('この場所には配置を直せる石がありません');render();return false}
+ setMsg(mode==='chain'?'色の連鎖を開始':mode==='line'?'1列を修復中':mode==='area'?'5×5エリアを修復中':'まとまりを交換中');
+ updateItemButtons();render();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&pending.size){if(flightFrame)cancelAnimationFrame(flightFrame);tickFlights(performance.now())}
+ powerTimer=setTimeout(powerTick,Math.max(40,mode==='chain'?40:65));return true;
+}
+function chainNextColor(){
+ if(!chainCycles)return chainPrevious;
+ if(!chainPrevious)return null;
+ const weights=new Map();
+ for(const i of cells)if(target[i]===chainPrevious&&board[i]===chainPrevious){
+  for(const j of neighbors(i)){
+   const c=target[j];if(c&&c!==chainPrevious&&!chainSeen.has(c)&&board[j]!==c)weights.set(c,(weights.get(c)||0)+1)
+  }
+ }
+ return [...weights].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+}
+function chooseTargetPoint(x,y){
+ const mode=chooseMode;if(!['line','area'].includes(mode))return;
+ const footprint=powerFootprint(mode,x,y);
+ if(footprint.length)beginTargetPower(mode,()=>fixTargetCells(footprint,mode));
+ else{closePalette();requestPaint()}
+}
+function chooseTargetCell(i){
+ const mode=chooseMode;if(!['line','area','swap'].includes(mode))return;
+ if(mode==='line'||mode==='area'){chooseTargetPoint(i%W,Math.floor(i/W));return}
+ if(!target[i]){closePalette();requestPaint();return}
+ const part=cluster(i);if(!part.length){closePalette();return}
+ beginTargetPower('swap',()=>shiftCluster(part));
+}
+$('itemColor').onclick=()=>chooseColors('color');
+// Magnet removed from visible tool set; internal routine retained for regression testing.
+// Tray Release removed from visible tool set.
+
+$('itemLine').onclick=()=>openTargetMode('line');
+$('itemArea').onclick=()=>openTargetMode('area');
+$('itemSwap').onclick=()=>openTargetMode('swap');
+$('paletteClose').onclick=closePalette;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('itemPalette').hidden)closePalette()});
+
+function integrity(){
+ const count=new Map(),expected=new Map();
+ for(const i of cells){expected.set(target[i],(expected.get(target[i])||0)+1);if(board[i])count.set(board[i],(count.get(board[i])||0)+1)}
+ for(const c of tray)if(c)count.set(c,(count.get(c)||0)+1);
+ const problems=[];
+ for(let i=0;i<board.length;i++)if(!target[i]&&board[i]!==null)problems.push('piece in background '+i);
+ for(let i=0;i<tray.length;i++)if(!tray[i]&&tray.slice(i+1).some(Boolean)) {problems.push('tray gap '+i);break}
+ if(tray.length!==TRAY_SIZE)problems.push('tray size');
+ for(const [c,n] of expected)if(count.get(c)!==n)problems.push('color '+c+': '+count.get(c)+' / '+n);
+ for(const c of count.keys())if(!expected.has(c))problems.push('unexpected '+c);
+ if(sel?.ids.some(i=>i<0||i>=TRAY_SIZE)&&sel.source==='tray')problems.push('selection bounds');
+ return {ok:!problems.length,problems,boardCount:board.filter(Boolean).length,trayCount:tray.filter(Boolean).length,pending:pending.size};
+}
+window.__cp27={
+ integrity,
+ inspect:()=>({board:board.slice(),tray:tray.slice(),target:target.slice(),sel:sel?{...sel}:null,mode:powerMode}),
+  status:()=>({level:level+1,total:cells.length,correct:cells.filter(i=>board[i]===target[i]).length,tray:tray.filter(Boolean).length,moveCount:moves,done,pending:pending.size}),
+  setLevel:(k)=>configure(k),
+  developerAll:()=>$('devAutoAll').click(),
+  appendedStages:()=>LEVELS.length,
+  solve:()=>solvePath(target,board,tray,W,H,TRAY_SIZE),
+  debugTray:()=>tray.filter(Boolean),
+  debugSelection:()=>sel?{source:sel.source,color:sel.color,multi:!!sel.multi,count:sel.ids.length}:null,
+  debugGlow:()=>({remaining:finalMissing(),active:needFinalGlow(),opacity:finalGlowOpacity()}),
+  openTargetMode:(mode)=>openTargetMode(mode),
+  fixTargets:(indices)=>beginTargetPower('area',()=>fixTargetCells(indices)),
+  swapPair:(a,b)=>beginTargetPower('swap',()=>shiftCluster(cluster(a))),
+  shiftPlan:(i)=>shiftPlanFor(i),
+  effectAt:(mode,x,y)=>{openTargetMode(mode);chooseTargetPoint(x,y)},
+  targetTap:(i)=>chooseTargetCell(i),
+  stockStatus:()=>({unlimited:true,autoStones,autoMoved,autoActions,colorLimit:COLOR_STONE_LIMIT,manualLimit:MANUAL_REPAIR_LIMIT,areaLimit:AREA_REPAIR_LIMIT,lineLimit:null,autoLimit:AUTO_STONE_LIMIT}),
+  releaseAt:(i)=>startPower('release'),
+  shiftAt:(i)=>{openTargetMode('swap');chooseTargetCell(i)},
+  getPreview:()=>({mode:chooseMode,cell:hoverCell,point:hoverPoint,axis:lineAxis}),
+  itemStatus:()=>({mode:powerMode,selectedColor:powerColor,moved:powerMoved,availableColors:[...new Set(cells.filter(i=>board[i]&&board[i]!==target[i]).map(i=>board[i]))],trayFree:tray.filter(x=>x===null).length}),
+  movementAudit:()=>({active:activeMotionAudit?{...activeMotionAudit,events:activeMotionAudit.events.slice()}:null,last:lastMotionAudit,history:motionAudits.slice()}),
+  limits:()=>({auto:AUTO_STONE_LIMIT,color:COLOR_STONE_LIMIT,shift:SHIFT_LIMIT,area:AREA_REPAIR_LIMIT,line:null,magnet:16,release:12}),
+  chooseColors:(mode)=>chooseColors(mode),
+  startPower:(mode,color)=>startPower(mode,color),
+  tapBoard:(i)=>clickBoard(i),
+  tapTray:(i)=>clickTray(i),
+  testSolve:()=>{
+   const path=solvePath(target,board,tray,W,H,TRAY_SIZE);
+   return {found:!!path,moves:path?.length??null}
+  }
+};
+window.__cp26=window.__cp27;window.__cp25=window.__cp27;window.__cp24=window.__cp27;window.__cp22=window.__cp27;
+async function initializeGame(){
+ await fetchStagePack();
+ configure(loadStageProgress());
+ $('splashStart').disabled=false;
+}
+$('splashStart').onclick=()=>{
+ if($('splashStart').disabled)return;
+ $('splash').hidden=true;
+ unlockSound();
+};
+initializeGame().catch(error=>{console.error('Game initialization failed',error);$('splashStart').disabled=true});
+</script></body></html>
