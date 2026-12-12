@@ -1,0 +1,114 @@
+name: PitaDot - Drive stage import (manual)
+
+# Pages stays on "Deploy from a branch: main /docs".
+# No schedule and no push trigger: only Run workflow can access Drive.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "New PNGs or rebuild all stages"
+        required: true
+        default: import_new
+        type: choice
+        options:
+          - import_new
+          - replace_all
+      dry_run:
+        description: "Check PNGs only; no renaming, commit, or publish"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: pitadot-stage-import
+  cancel-in-progress: false
+
+jobs:
+  import_stages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Check Google Cloud variables
+        shell: bash
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
+        run: |
+          test -n "$WIF_PROVIDER" || { echo 'Missing variable GCP_WORKLOAD_IDENTITY_PROVIDER'; exit 1; }
+          test -n "$SERVICE_ACCOUNT" || { echo 'Missing variable GCP_SERVICE_ACCOUNT_EMAIL'; exit 1; }
+          test -n "$GOOGLE_DRIVE_FOLDER_ID" || { echo 'Missing variable GOOGLE_DRIVE_FOLDER_ID'; exit 1; }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Test stage-import logic
+        run: python -m pytest -q
+
+      - name: Authenticate to Google Cloud using OIDC (no JSON key)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Download and validate PNGs from Drive
+        env:
+          ACTION_INPUT: ${{ inputs.action }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        run: |
+          args=(--action "$ACTION_INPUT")
+          if [[ "$DRY_RUN_INPUT" == 'true' ]]; then args+=(--dry-run); fi
+          python scripts/import_stages.py "${args[@]}"
+
+      - name: Install Chromium
+        if: ${{ !inputs.dry_run }}
+        run: python -m playwright install --with-deps chromium
+
+      - name: Validate every stage in Chromium
+        if: ${{ !inputs.dry_run }}
+        run: python scripts/check_playability.py
+
+      # Renew GitHub's short-lived OIDC credentials after browser validation.
+      - name: Refresh short-lived Google credentials before rename
+        if: ${{ !inputs.dry_run }}
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Rename validated files on Google Drive
+        if: ${{ !inputs.dry_run }}
+        run: python scripts/import_stages.py --phase rename_only
+
+      - name: Commit stage data to main (branch Pages deploys automatically)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/stages/ docs/stages.json data/stage_registry.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore(stages): import validated PitaDot PNG stages'
+            git push origin HEAD:main
+          else
+            echo 'No stage changes.'
+          fi

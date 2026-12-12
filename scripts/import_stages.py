@@ -238,18 +238,23 @@ def main() -> int:
     p.add_argument("--phase", choices=("prepare", "rename_only"), default="prepare")
     args = p.parse_args()
     folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID", "").strip()
-    raw_credentials = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
-    if not folder_id or not raw_credentials:
-        raise StageImportError("GitHub SecretsのGOOGLE_DRIVE_FOLDER_ID と GOOGLE_SERVICE_ACCOUNT_JSONが必要です")
+    if not folder_id:
+        raise StageImportError("GitHub Actions の GOOGLE_DRIVE_FOLDER_ID が未設定です")
+    # The official google-github-actions/auth action exports short-lived ADC credentials.
+    # No downloaded service-account JSON key is required or supported by this importer.
     try:
-        from google.oauth2 import service_account
+        import google.auth
+        from google.auth.exceptions import DefaultCredentialsError, RefreshError
         from googleapiclient.discovery import build
-        info = json.loads(raw_credentials)
-        credentials = service_account.Credentials.from_service_account_info(
-            info, scopes=["https://www.googleapis.com/auth/drive"])
+        credentials, _project = google.auth.default(
+            scopes=["https://www.googleapis.com/auth/drive"]
+        )
         drive = build("drive", "v3", credentials=credentials, cache_discovery=False)
-    except (ValueError, KeyError) as exc:
-        raise StageImportError("Google認証情報を解釈できません") from exc
+    except (DefaultCredentialsError, RefreshError) as exc:
+        raise StageImportError(
+            "Workload Identity認証に失敗しました。GitHubの認証ステップ、プロバイダ名、"
+            "サービスアカウントのWorkload Identityユーザー権限を確認してください"
+        ) from exc
     repo = args.repo.resolve()
     rename_plan_path = repo / "data" / ".pending_drive_renames.json"
     if args.phase == "rename_only":
