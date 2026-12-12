@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "packId": "pitadot-main-1",
+  "mode": "replace",
+  "stages": [
+    {
+      "id": "stage001",
+      "image": "stages/stage001.png?v=5a6b5466134e",
+      "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage002",
+      "image": "stages/stage002.png?v=6da0a3b81d1d",
+      "bg": "#EEF4FF"
+    }
+  ]
+}
