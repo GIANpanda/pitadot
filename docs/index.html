@@ -255,6 +255,18 @@ body.board-zoomed{overscroll-behavior-y:auto!important;overflow-y:auto!important
 .header-tools .dev-control svg{width:22px;height:22px}
 /* Stage order is sequential. Keep other header controls fully accessible. */
 @media(max-width:350px){.header-tools{gap:3px}.header-tools .icon-header{padding:5px!important;min-width:31px!important}}
+
+html, body, body * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+@media (pointer:coarse) {
+  .boardview:not(.zoom-expanded) {width:min(100%, 58dvh, 480px)!important}
+  .boardview, .boardview.zoom-expanded, #board, .boardview.zoom-expanded #board {touch-action:none!important}
+  .header-tools button.icon-header {min-width:44px!important;min-height:44px!important}
+  .game>.tray {width:100%!important;max-width:440px!important}
+}
 </style></head><body>
 <div class="splash-screen" id="splash" role="dialog" aria-modal="true" aria-label="ゲームスタート"><div class="splash-inner">
 <div class="splash-gem" aria-hidden="true"><svg viewBox="0 0 100 100" shape-rendering="crispEdges"><path fill="#31234e" d="M26 7h48v10h12v55H74v12H26V72H14V17h12z"/><path fill="#ff77a9" d="M26 17h48v10h12v38H74v12H26V65H14V27h12z"/><path fill="#ff438b" d="M26 30h48v35H64v12H36V65H26z"/><path fill="#fff" d="M30 27h15v9H30zM30 36h8v8h-8z"/></svg></div>
@@ -264,7 +276,7 @@ body.board-zoomed{overscroll-behavior-y:auto!important;overflow-y:auto!important
 <main class="game"><header><div class="header-left"><span class="tag"></span><h1 id="level">1</h1></div><span id="moves" aria-hidden="true"></span><div class="header-tools"><button class="tool icon-header dev-control" type="button" id="devAutoAll" title="開発者：全ステージを自動でプレイ／停止" aria-label="開発者用：全ステージ自動プレイ" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7-2 5 2 5M20 7l2 5-2 5M8 5l-2 14"/><path d="m12 7 7 5-7 5z" fill="currentColor" stroke="none"/></svg></button><button class="tool icon-header" id="sound" aria-label="音のオン・オフ" title="音のオン・オフ" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-wave" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg></button><button class="tool icon-header" id="zoomReset" aria-label="拡縮リセット" title="拡縮リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6M12 9v6"/></svg></button><button class="tool icon-header" id="reset" aria-label="リセット" title="リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 6"/><path d="M4 4v7h7"/></svg></button></div></header><div class="progress" aria-label="進捗"><div class="track"><i id="bar"></i></div><span id="pct">0%</span></div><div id="training" style="font-size:12px;color:#65577c;line-height:1.5;margin:6px auto 8px;max-width:380px"></div><div class="boardview" id="boardview"><button type="button" id="zoomExit" aria-label="拡縮リセット" title="拡縮リセット">⤢</button><canvas id="board" aria-label="パズル盤面"></canvas></div><div class="tray" id="tray" aria-label="一時保管トレー"></div><div id="msg" role="status"></div><div class="item-bar" id="itemBar" aria-label="お助けアイテム">
 <!-- Automatic solve / cancel: circular action surrounding a play triangle -->
 <button type="button" class="item-button" id="autoStart" aria-label="オートプレイを開始" aria-pressed="false" title="オート：最大48マスを正解配置（トレー経由あり）">
-<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="ico-auto-ring" d="M11 15a16 16 0 1 1-2 21"/><path class="ico-auto-ring" d="M5 12h10v10"/><path class="ico-auto-ring" d="m5 12 10 10" opacity="0"/><path class="ico-auto-play" d="m20 16 13 8-13 8z"/><g class="ico-auto-pause"><rect x="18" y="16" width="5" height="16" rx="1.7"/><rect x="27" y="16" width="5" height="16" rx="1.7"/></g></svg>
+<svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ico-auto-ring" cx="24" cy="24" r="16"/><path class="ico-auto-play" d="m20 16 13 8-13 8z"/><g class="ico-auto-pause"><rect x="18" y="16" width="5" height="16" rx="1.7"/><rect x="27" y="16" width="5" height="16" rx="1.7"/></g></svg>
 </button>
 <!-- Single-color gem with large check mark -->
 <button type="button" class="item-button" id="itemColor" aria-label="カラークリア" title="指定色の未完成マスを最大24個修復">
@@ -379,7 +391,7 @@ const BASE_COLORS={...C};
  window.CrystalPixelStages=window.PitadotStages; // compatibility for older test scripts
 function buildArt(k){const rows=PIXEL_ART[k];if(rows.length!==H||rows.some(row=>row.length!==W||[...row].some(c=>c!=='.'&&!C[c])))throw new Error('Invalid stage '+(k+1));art=rows.join('').split('').map(c=>c==='.'?null:c)}
 const cv=document.querySelector('#board'),tv=document.querySelector('#target'),ctx=cv.getContext('2d'),tc=tv.getContext('2d');const $=id=>document.getElementById(id);
-function configure(k){if(!Number.isInteger(k)||k<0||k>=LEVELS.length)throw new Error("Invalid stage index");closePalette();stopAuto();stopPower(true);level=k;({w:W,h:H}=LEVELS[k]);n=W*H;for(const key of Object.keys(C))delete C[key];Object.assign(C,BASE_COLORS,LEVELS[k].palette||{});buildArt(k);target=art.slice();cells=target.map((c,i)=>c?i:-1).filter(i=>i>=0);for(const a of [cv,tv]){a.width=W*S;a.height=H*S}initial=groupedScramble();$('level').textContent='stage'+String(k+1).padStart(2,'0');$('foot').textContent=W+'×'+H+' マス';$('boardview').style.aspectRatio=W+'/'+H;cv.style.background=LEVELS[k].bg;tv.style.background=LEVELS[k].bg;$('boardview').style.maxWidth=k===0?'380px':k===1?'430px':'490px';$('training').textContent=k===0?'石をタップ → トレーへ移動 → 同じ色の空きマスへ配置':'';resetZoom();fresh();updateStages()}
+function configure(k){if(!Number.isInteger(k)||k<0||k>=LEVELS.length)throw new Error("Invalid stage index");closePalette();stopAuto();stopPower(true);level=k;boardGemCache.clear();({w:W,h:H}=LEVELS[k]);n=W*H;for(const key of Object.keys(C))delete C[key];Object.assign(C,BASE_COLORS,LEVELS[k].palette||{});buildArt(k);target=art.slice();cells=target.map((c,i)=>c?i:-1).filter(i=>i>=0);for(const a of [cv,tv]){a.width=W*S;a.height=H*S}initial=groupedScramble();$('level').textContent='stage'+String(k+1).padStart(2,'0');$('foot').textContent=W+'×'+H+' マス';$('boardview').style.aspectRatio=W+'/'+H;cv.style.background=LEVELS[k].bg;tv.style.background=LEVELS[k].bg;$('boardview').style.maxWidth=k===0?'380px':k===1?'430px':'490px';$('training').textContent=k===0?'石をタップ → トレーへ移動 → 同じ色の空きマスへ配置':'';resetZoom();fresh();updateStages()}
 function setMsg(t){$('msg').textContent=t}function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function groupedScramble(){
  // Separate background, facet colors, and solid black outlines; preserve groups when shuffling.
  // A cyclic shift of at least the largest color count guarantees no matching cells
@@ -417,7 +429,19 @@ function fresh(){closePalette();stopAuto();stopPower(true);resetStocks();cancelF
 
 function poly(g,pts,fill){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill()}
 function gem(g,x,y,c,correct,selected){const z=correct?S-2.5:S-5,k=z*.22,a=x+(S-z)/2,b=y+(S-z)/2-(selected?2:0);g.save();g.translate(a,b);const pts=[[k,0],[z-k,0],[z,k],[z,z-k],[z-k,z],[k,z],[0,z-k],[0,k]];if(!correct){g.shadowColor='#17203980';g.shadowBlur=1.5;g.shadowOffsetY=1.2}poly(g,pts,C[c]);g.shadowBlur=0;g.shadowOffsetY=0;const grad=g.createLinearGradient(0,0,z,z);grad.addColorStop(0,'#ffffff44');grad.addColorStop(.52,'#ffffff00');grad.addColorStop(1,'#101b3433');poly(g,pts,grad);poly(g,[[k,0],[z-k,0],[z*.76,z*.23],[z*.24,z*.23],[0,k]],'#ffffff88');poly(g,[[0,k],[z*.24,z*.23],[z*.24,z*.76],[0,z-k]],'#ffffff33');poly(g,[[z-k,0],[z,k],[z,z-k],[z*.76,z*.76],[z*.76,z*.23]],'#10213d36');poly(g,[[0,z-k],[z*.24,z*.76],[z*.76,z*.76],[z,z-k],[z-k,z],[k,z]],'#10172955');g.strokeStyle='#ffffff64';g.lineWidth=.42;g.strokeRect(z*.24,z*.23,z*.52,z*.53);g.fillStyle='#ffffffb0';g.fillRect(k+.4,1,z*.30,.65);if(selected){g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke()}g.restore()}
-function draw(g,preview=false){g.clearRect(0,0,W*S,H*S);g.fillStyle=LEVELS[level].bg;g.fillRect(0,0,W*S,H*S);for(const d of DECO[level]){g.fillStyle=`rgb(${d[2]},${d[3]},${d[4]})`;g.fillRect(d[0]*S,d[1]*S,S,S)}for(const i of cells){let x=i%W*S,y=Math.floor(i/W)*S,t=target[i],c=preview?t:board[i];g.fillStyle=C[t];g.fillRect(x+.5,y+.5,S-1,S-1);g.fillStyle='#17243922';g.fillRect(x+1,y+1,S-2,S-2);g.strokeStyle='#ffffff68';g.lineWidth=.7;g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);if(c&&(preview||!pending.has(key('board',i)))){gem(g,x,y,c,c===t,!preview&&sel?.source==='board'&&sel.ids.includes(i))}else{g.fillStyle=C[t];g.fillRect(x+3,y+3,S-6,S-6);g.strokeStyle='#ffffff88';g.lineWidth=1;g.strokeRect(x+3,y+3,S-6,S-6);}}if(!preview){drawNearFinish(g);drawPowerPreview(g);drawSparkles(g)}}
+const boardGemCache=new Map();
+function drawBoardGem(g,x,y,color,correct,selected){
+ const cacheKey=C[color]+'|'+Number(correct)+'|'+Number(!!selected);
+ let sprite=boardGemCache.get(cacheKey);
+ if(!sprite){
+  sprite=document.createElement('canvas');
+  sprite.width=sprite.height=S+8;
+  gem(sprite.getContext('2d'),4,4,color,correct,selected);
+  boardGemCache.set(cacheKey,sprite);
+ }
+ g.drawImage(sprite,x-4,y-4);
+}
+function draw(g,preview=false){g.clearRect(0,0,W*S,H*S);g.fillStyle=LEVELS[level].bg;g.fillRect(0,0,W*S,H*S);for(const d of DECO[level]){g.fillStyle=`rgb(${d[2]},${d[3]},${d[4]})`;g.fillRect(d[0]*S,d[1]*S,S,S)}for(const i of cells){let x=i%W*S,y=Math.floor(i/W)*S,t=target[i],c=preview?t:board[i];g.fillStyle=C[t];g.fillRect(x+.5,y+.5,S-1,S-1);g.fillStyle='#17243922';g.fillRect(x+1,y+1,S-2,S-2);g.strokeStyle='#ffffff68';g.lineWidth=.7;g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);if(c&&(preview||!pending.has(key('board',i)))){drawBoardGem(g,x,y,c,c===t,!preview&&sel?.source==='board'&&sel.ids.includes(i))}else{g.fillStyle=C[t];g.fillRect(x+3,y+3,S-6,S-6);g.strokeStyle='#ffffff88';g.lineWidth=1;g.strokeRect(x+3,y+3,S-6,S-6);}}if(!preview){drawNearFinish(g);drawPowerPreview(g);drawSparkles(g)}}
 const slots=[];
 for(let i=0;i<TRAY_SIZE;i++){const b=document.createElement('button');b.className='slot';b.onclick=()=>clickTray(i);const j=document.createElement('span');j.className='jewel';b.append(j);$('tray').append(b);slots.push(b)}
 function paint(){draw(ctx);for(let i=0;i<TRAY_SIZE;i++){const c=tray[i],b=slots[i],j=b.firstElementChild;b.className='slot'+(sel?.source==='tray'&&sel.ids.includes(i)?' selected':'')+(chooseMode==='release'&&i%12===releaseColumn?' column-preview':'');b.setAttribute('aria-label',c?'宝石 '+(i+1):'空き '+(i+1));j.hidden=!c||pending.has(key('tray',i));if(c)j.style.setProperty('--c',C[c]);}}
@@ -529,17 +553,24 @@ function updateAuditTooltip(a){return;}
 function accountMove(stone,dest,i,kind){if(!activeMotionAudit)return;activeMotionAudit[kind==='slide'?'slide':'flight']++;if(stone.displaced)activeMotionAudit.displaced++;activeMotionAudit.events.push({color:stone.color,from:stone.from.source+':'+stone.from.i,to:dest+':'+i,kind,displaced:!!stone.displaced})}
 
 let STEP_MS=22,FLIGHT_MS=145,SLIDE_MS=180;let winWaiting=false,soundEnabled=true,audio=null,flightFrame=0;
-const motion=document.createElement('canvas');motion.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;pointer-events:none;z-index:5';motion.setAttribute('aria-hidden','true');document.body.append(motion);const mc=motion.getContext('2d');
+const motion=document.createElement('canvas');motion.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none;z-index:7';motion.setAttribute('aria-hidden','true');document.body.append(motion);const mc=motion.getContext('2d');
 function unlockSound(){if(!soundEnabled)return;try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio?.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
 function pop(){if(!soundEnabled||!audio||audio.state!=='running')return;try{const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(850+Math.random()*90,t);osc.frequency.exponentialRampToValueAtTime(390,t+.047);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+.052);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.057);}catch(e){}}
-function clearMotion(){const d=window.devicePixelRatio||1,w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}mc.setTransform(d,0,0,d,0,0);mc.clearRect(0,0,innerWidth,innerHeight)}
-function cancelFlights(){pending.clear();if(flightFrame)cancelAnimationFrame(flightFrame);flightFrame=0;clearMotion();winWaiting=false}
+function clearMotion(){const d=Math.min(2,window.devicePixelRatio||1),width=motion.clientWidth,height=motion.clientHeight,w=Math.round(width*d),h=Math.round(height*d);if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}mc.setTransform(d,0,0,d,0,0);mc.clearRect(0,0,width,height)}
+function cancelFlights(){motionClockStart=null;pending.clear();if(flightFrame)cancelAnimationFrame(flightFrame);flightFrame=0;clearMotion();winWaiting=false}
 function loc(source,i,color){return {source,i,correct:source==='board'&&target[i]===color}}
 function pos(l){return position(l.source,l.i,l.correct)}
 function take(source,i,color){const k=key(source,i),r=pending.get(k);pending.delete(k);return {color,from:loc(source,i,color),record:r||{color,jobs:[]}}}
-function queueMove(stone,dest,i,start,kind){const r=stone.record,to=loc(dest,i,stone.color),last=r.jobs[r.jobs.length-1];start=Math.max(start,last?.end??start);r.jobs.push({from:last?last.to:stone.from,to,start,end:start+(kind==='slide'?SLIDE_MS:FLIGHT_MS),kind});accountMove(stone,dest,i,kind);pending.set(key(dest,i),r)}
+function queueMove(stone,dest,i,start,kind){const r=stone.record,to=loc(dest,i,stone.color),last=r.jobs[r.jobs.length-1];if(!pending.size&&!flightFrame)motionClockStart??=performance.now();start=Math.max(start,last?.end??start);r.jobs.push({from:last?last.to:stone.from,to,start,end:start+(kind==='slide'?SLIDE_MS:FLIGHT_MS),kind});accountMove(stone,dest,i,kind);pending.set(key(dest,i),r)}
 function movingGem(p,color,correct){const z=correct?S-2.5:S-5,scale=p.size/z;mc.save();mc.translate(p.x-S*scale/2,p.y-S*scale/2);mc.scale(scale,scale);gem(mc,0,0,color,correct,false);mc.restore()}
-function tickFlights(now){flightFrame=0;clearMotion();let changed=false;for(const [id,r] of pending){while(r.jobs.length&&now>=r.jobs[0].end){const j=r.jobs.shift();if(j.kind==='flight')pop()}if(!r.jobs.length){pending.delete(id);changed=true;continue}const j=r.jobs[0],a=pos(j.from),b=pos(j.to),t=Math.max(0,Math.min(1,(now-j.start)/(j.end-j.start))),u=j.kind==='slide'?t*t*(3-2*t):1-(1-t)**2;const lift=j.kind==='flight'?Math.sin(Math.PI*t)*7:0;mc.save();if(t===0&&j.from.source==='board'){const v=$('boardview').getBoundingClientRect();mc.beginPath();mc.rect(v.left,v.top,v.width,v.height);mc.clip()}movingGem({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-lift,size:a.size+(b.size-a.size)*u},r.color,t<1?j.from.correct:j.to.correct);mc.restore()}if(changed){paint();checkWin()}if(pending.size)flightFrame=requestAnimationFrame(tickFlights)}
+let motionClockStart=null;
+function tickFlights(now){
+ if(motionClockStart!==null){
+  const delay=Math.max(0,now-motionClockStart);
+  for(const record of pending.values())for(const job of record.jobs){job.start+=delay;job.end+=delay}
+  motionClockStart=null;
+ }
+ flightFrame=0;clearMotion();let changed=false;for(const [id,r] of pending){while(r.jobs.length&&now>=r.jobs[0].end){const j=r.jobs.shift();if(j.kind==='flight')pop()}if(!r.jobs.length){pending.delete(id);changed=true;continue}const j=r.jobs[0],a=pos(j.from),b=pos(j.to),t=Math.max(0,Math.min(1,(now-j.start)/(j.end-j.start))),u=j.kind==='slide'?t*t*(3-2*t):1-(1-t)**2;const lift=j.kind==='flight'?Math.sin(Math.PI*t)*7:0;mc.save();if(t===0&&j.from.source==='board'){const v=$('boardview').getBoundingClientRect();mc.beginPath();mc.rect(v.left,v.top,v.width,v.height);mc.clip()}movingGem({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-lift,size:a.size+(b.size-a.size)*u},r.color,t<1?j.from.correct:j.to.correct);mc.restore()}if(changed){paint();checkWin()}if(pending.size)flightFrame=requestAnimationFrame(tickFlights)}
 // Keep existing color blocks in first-appearance order. New colors append; same colors join their block.
 function packTray(entries,now,reduced,slideStart=now){const groups=new Map(),mapping=new Map();for(const e of entries){if(!groups.has(e.color))groups.set(e.color,[]);groups.get(e.color).push(e)}const packed=[...groups.values()].flat(),hasShifts=packed.some((e,i)=>e.from.source==='tray'&&e.from.i!==i);tray=Array(TRAY_SIZE).fill(null);for(let i=0;i<packed.length;i++){const e=packed[i];tray[i]=e.color;if(e.from.source==='tray'){mapping.set(e.from.i,i);if(e.from.i===i){if(e.record.jobs.length&&!reduced)pending.set(key('tray',i),e.record)}else if(!reduced)queueMove(e,'tray',i,slideStart,'slide')}else if(!reduced)queueMove(e,'tray',i,now+e.order*STEP_MS+(hasShifts?SLIDE_MS-FLIGHT_MS+10:0),'flight')}return mapping}
 function transfer(dest,ids){
@@ -718,7 +749,7 @@ view.addEventListener('pointermove',e=>{
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===2){const next=pointerPair(),r=view.getBoundingClientRect();zoomAt(zoom*next.d/old.d,next.x-r.left,next.y-r.top,old.x-r.left,old.y-r.top);gesture=true;view.classList.add('dragging')}
  else if(pointers.size===1&&drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.hypot(dx,dy)>5||gesture){gesture=true;panX=drag.px+dx;panY=drag.py+dy;applyZoom();view.classList.add('dragging')}
+  if(Math.hypot(dx,dy)>(e.pointerType==='touch'?10:5)||gesture){gesture=true;panX=drag.px+dx;panY=drag.py+dy;applyZoom();view.classList.add('dragging')}
  }
 });
 function endPointer(e,cancel=false){
@@ -736,7 +767,8 @@ function endPointer(e,cancel=false){
 }
 view.addEventListener('pointerleave',()=>{if(hoverPoint!==null&&!pointers.size){hoverCell=null;hoverPoint=null;requestPaint()}});
 view.addEventListener('pointerup',e=>endPointer(e));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));
-view.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart', event => event.preventDefault());
+document.addEventListener('contextmenu', event => event.preventDefault());
 // Enable area effects in a narrow, immediately adjacent band outside the
 // normal board viewport (without stealing touches from the tool bar/tray).
 document.addEventListener('pointermove',e=>{
@@ -760,7 +792,8 @@ $('devAutoAll').onclick=()=>{
  if(devAllRunning){stopDevAll();sel=null;render();return}
  if($('splash')&&!$('splash').hidden)return;
  stopAuto();devAllRunning=true;devRunEpoch++;updateDevButton();
- configure(0);startDevAuto();
+ stopPower(true);closePalette();sel=null;
+ if(done)queueDeveloperNext();else startDevAuto();
 };
 $('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').classList.toggle('muted',!soundEnabled);$('sound').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){unlockSound();pop()}};
 $('close').onclick=hideModal;$('modal').onclick=e=>{};$('next').onclick=()=>{if(done&&level<LEVELS.length-1)configure(level+1)};$('reset').onclick=()=>{if(done)return;if(devAllRunning)stopDevAll();fresh()};
@@ -806,7 +839,7 @@ function solvePath(target,board,tray,W,H,capacity=72){
  let best=null;for(let mode=0;mode<12;mode++){let p=run(mode,best?best.length:active.length*3+1);if(p&&(!best||p.length<best.length))best=p}return best;
 }
 let devAllRunning=false,devTransitionTimer=0,devRunEpoch=0;
-function updateDevButton(){const b=$('devAutoAll');b.classList.toggle('running',devAllRunning);b.setAttribute('aria-pressed',String(devAllRunning));b.title=devAllRunning?'開発者：全ステージ自動（4倍速）を停止':'開発者：stage01から全ステージを4倍速で自動プレイ'}
+function updateDevButton(){const b=$('devAutoAll');b.classList.toggle('running',devAllRunning);b.setAttribute('aria-pressed',String(devAllRunning));b.title=devAllRunning?'開発者：全ステージ自動（4倍速）を停止':'開発者：現在の盤面から個数制限なしで自動プレイ（4倍速）'}
 function stopDevAll(){devAllRunning=false;devRunEpoch++;clearTimeout(devTransitionTimer);devTransitionTimer=0;stopAuto();updateDevButton()}
 function startDevAuto(){if(!devAllRunning||done)return;closePalette();unlockSound();autoStones=0;autoMoved=0;autoActions=0;autoState='running';route=[];autoRecovery=0;startMotionAudit('auto');autoUI();autoTimer=setTimeout(autoTick,30)}
 function queueDeveloperNext(){
@@ -821,7 +854,7 @@ function queueDeveloperNext(){
  },250);
 }
 let autoState='idle',autoTimer=0,autoInternal=false,autoPlan=null,route=[],autoRecovery=0;
-function autoUI(){const isRunning=autoState==='running';$('autoStart').setAttribute('aria-pressed',String(isRunning));$('autoStart').setAttribute('aria-label',isRunning?'オートプレイを停止':'オートプレイを開始');$('autoStart').title='オート：1回最大48マスを正解配置。再度押すと停止';$('autoStart').classList.toggle('running',isRunning);updateItemButtons()}
+function autoUI(){const isRunning=autoState==='running'&&!devAllRunning;$('autoStart').setAttribute('aria-pressed',String(isRunning));$('autoStart').setAttribute('aria-label',isRunning?'オートプレイを停止':'オートプレイを開始');$('autoStart').title='オート：1回最大48マスを正解配置。再度押すと停止';$('autoStart').classList.toggle('running',isRunning);updateItemButtons()}
 function speed(){return devAllRunning?4:1}
 function stopAuto(){if(activeMotionAudit?.kind==='auto')finishMotionAudit(autoStones);autoRecovery=0;clearTimeout(autoTimer);autoTimer=0;autoPlan=null;route=[];autoState='idle';STEP_MS=22;FLIGHT_MS=145;SLIDE_MS=180;autoUI();if(lastMotionAudit?.kind==='auto')updateAuditTooltip(lastMotionAudit)}
 function chooseAuto(){if(!route.length)route=solvePath(target,board,tray,W,H,TRAY_SIZE)||[];return route.shift()||null}
@@ -865,7 +898,7 @@ function updateItemButtons(){
  const ids=['itemColor','itemLine','itemArea','itemSwap'];
  for(const id of ids){const b=$(id);if(!b)continue;const kind=id==='itemColor'?'color':id==='itemMagnet'?'magnet':null;const noStock=kind&&stock[kind]<=0;
   b.disabled=done||!!powerMode||autoState==='running'||!!noStock;b.classList.toggle('exhausted',!!noStock)}
- $('autoStart').disabled=done||!!powerMode||(stock.auto<=0&&autoState!=='running');$('autoStart').classList.toggle('exhausted',stock.auto<=0);
+ $('autoStart').disabled=devAllRunning||done||!!powerMode||(stock.auto<=0&&autoState!=='running');$('autoStart').classList.toggle('exhausted',stock.auto<=0);
  for(const id of ids){const b=$(id);const mapped={itemColor:'color',itemLine:'line',itemArea:'area',itemSwap:'swap'}[id];if(!b)continue;b.classList.toggle('running',powerMode===mapped);b.classList.toggle('armed',chooseMode===mapped)}
  stockDot('autoStart','auto');stockDot('itemColor','color');
 }
