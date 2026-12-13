@@ -288,7 +288,7 @@ body {background:radial-gradient(ellipse at top,#fcf4ff,#efe5f8 72%,#decce9)}
 .splash-title {color:#fff;text-shadow:none}.splash-start,.panel.win #next {background:linear-gradient(120deg,#8935cc,#af317e);color:white}
 .panel.win .actions button {font:600 15px system-ui;width:auto!important}
 .panel.win #target {background:transparent;border:0;box-shadow:none}
-.panel.win .wininfo {display:block!important;color:#784e91}
+.panel.win .wininfo {display:none!important;color:#784e91}
 @media (max-height:480px) and (orientation:landscape){
  .game {max-width:950px;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,40%);grid-template-rows:auto minmax(0,1fr) auto}
  .game>header {grid-column:1/-1}.game>.progress{display:none}
@@ -306,13 +306,90 @@ body {background:radial-gradient(ellipse at top,#fcf4ff,#efe5f8 72%,#decce9)}
 #album canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;max-width:100%}
 #albumDetail{text-align:center}#artFrame{height:min(49dvh,360px);padding:15px;margin:8px 0 18px;background:white;border-radius:16px}
 .panel.win .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.panel.win .actions button{font-size:14px;padding-inline:10px}
+/* Title, results and preferences */
+:root{--ink:#401444;--sheet:#fbf2ff;--chip:#ecdcff;--edge:#cda3ee}
+#splash{background:radial-gradient(ellipse at 50% 50%,#9021ae 0,transparent 55%),linear-gradient(145deg,#25063e,#590982 56%,#210337);overflow:hidden}
+#splash::before,#splash::after{content:"";position:absolute;width:14vw;height:14vw;max-width:80px;max-height:80px;border-radius:22%;background:linear-gradient(135deg,#ffddff6b,#b342ed44);box-shadow:inset 0 0 10px #fff6;transform:rotate(15deg);top:6%;left:6%;pointer-events:none}
+#splash::after{top:auto;left:auto;right:5%;bottom:3%;transform:rotate(-16deg)}
+#splash .splash-inner{gap:clamp(12px,4dvh,34px);position:relative;z-index:1}
+#titleWord{font:1000 min(14vw,8dvh,66px)/1.1 system-ui;letter-spacing:-.06em;-webkit-text-stroke:1px;white-space:nowrap;text-shadow:0 5px 12px #371053}
+#heart{position:relative;display:grid;width:min(58vw,35dvh,265px);aspect-ratio:5/4;grid-template:repeat(4,1fr)/repeat(5,1fr);gap:1%;filter:drop-shadow(0 12px 12px #2c003b88);margin-bottom:2dvh}
+#heart i,#heart em{border-radius:23%;background:linear-gradient(145deg,#fff,#efcaff 50%,#c786ff);box-shadow:inset 2px 3px 4px #fff,inset -2px -4px 5px #9500d6,0 2px 2px #30033c}
+#heart i:nth-child(2),#heart i:nth-child(3),#heart i:nth-child(7){background:linear-gradient(145deg,#ffa1fc,#ad00ff)}
+#heart b{grid-area:2/3;border:2px dashed white;border-radius:23%}
+#heart em{position:absolute;left:54%;top:-8%;width:32%;aspect-ratio:1;transform:rotate(22deg);background:linear-gradient(125deg,#ffdefa,#ff2596 75%);border:3px solid white;box-shadow:0 0 16px #ff42ac,inset 2px 3px 6px white}
+#heart:before,#heart:after{content:"✦";position:absolute;color:white;font-size:24px;left:-12%;top:22%}
+#heart:after{left:104%;top:75%;color:#ffc0ec}
+#splashStart,#startAlbum{width:min(82vw,340px);min-height:clamp(46px,8dvh,72px);border-radius:99px;font-size:clamp(17px,5vw,23px);font-weight:800;justify-content:center;align-items:center;color:white}
+#splashStart{background:linear-gradient(#ff63d1,#ea079c 48%,#b50095);box-shadow:0 4px 0 #720064,inset 0 3px 5px #ffecff,0 0 22px #f30fb473}
+#startAlbum:not([hidden]){display:flex;gap:12px;background:#38055059;border:2px solid white;--paper:#520967}
+#startAlbum svg{width:36px}
+#startGear,#dismiss{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));height:46px;width:46px;color:white;background:#ffffff29;border:1px solid #fff8;border-radius:14px;box-shadow:inset 0 0 9px #fff4;cursor:pointer}
+#settings{border:2px solid white;border-radius:26px;background:var(--sheet);color:var(--ink);width:min(91vw,380px);max-height:90dvh;padding:20px 23px 8px;box-shadow:0 5px 0 #bd83ea;overscroll-behavior:contain}
+#settings::backdrop,#modal.show{background:#260339a8;backdrop-filter:blur(4px)}
+#settings h2{text-align:center;margin:0;font-size:28px}
+#settings section{padding:14px 0;border-bottom:1px solid var(--edge)}
+#settings section:last-child{border:none}
+#settings button,#settings select{cursor:pointer;color:inherit;font:bold 15px system-ui;border:0;background:var(--chip);min-height:40px;border-radius:12px}
+#settings #dismiss{position:absolute;top:14px;right:14px;font-size:25px;width:40px;height:40px}
+.pref{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.pref svg{width:28px;display:block}
+#settings #mute{background:transparent;padding:0}
+#percent,#language,#vibration{margin-left:auto}
+#volume{width:100%;accent-color:#ad26de;height:30px}
+#vibration{appearance:none;width:60px;height:34px;border-radius:40px;background:#afa5ba;cursor:pointer;padding:3px}
+#vibration:before{display:block;content:"";width:28px;height:28px;background:white;border-radius:50%;box-shadow:0 2px 4px #0003}
+#vibration:checked{background:#e90f98}#vibration:checked:before{transform:translateX(26px)}
+#themes{display:flex;background:var(--chip);margin-top:12px;border-radius:12px}
+#themes button{flex:1}#themes button[aria-pressed=true]{background:#8626d7;color:white}
+#language{padding:0 10px}
+#modal .panel.win{background:var(--sheet);text-align:center;width:min(90vw,408px);max-height:95dvh;overflow:auto}
+#modalTitle{color:var(--ink);font:1000 clamp(24px,7vw,40px)/1.2 system-ui;text-align:center}
+#modalTitle::before,#modalTitle::after{content:"✦";color:#ff51a0;font-size:.61em;margin:0 .4em;vertical-align:middle}
+#modalTitle::after{color:#a24fff}
+#modal #target{width:90%;height:min(42dvh,310px);background:transparent!important;object-fit:contain}
+#modal .actions{gap:12px;justify-content:center}
+#modal .actions button{width:clamp(56px,18vw,82px)!important;min-width:0;aspect-ratio:1;margin:0;padding:10px;border-radius:23%;border:none;color:#420f40;background:linear-gradient(#f7eaff,#e7c3ff);box-shadow:inset 0 3px 5px white,0 4px 0 #cc92ec;cursor:pointer}
+#modal .actions svg{width:100%;display:block}
+#modal .actions #next{background:linear-gradient(#c280ff,#7022de);box-shadow:inset 0 3px 5px #fff9,0 4px 0 #5312a6}
+#saveWarning{position:fixed;bottom:8px;z-index:1100;background:#7e1341;color:white;padding:8px;border-radius:10px}
+html.dark{--ink:#fcf2ff;--chip:#523269;--edge:#795990;--sheet:#321544;color-scheme:dark}
+html.dark body{background:radial-gradient(ellipse at top,#471263,#1e0b32);color:white}
+html.dark #album,html.dark .album-head,html.dark .dev-list,html.dark .dev-list button,html.dark #level,html.dark .header-tools button,html.dark .album-button,html.dark .art-card{background:var(--sheet);color:white}
+html.dark .game>.tray,html.dark .game>.item-bar{background:#422458ed;border-color:#734793}
+html.dark .slot{background:#281839;border-color:#73578a}
+html.dark .art-card:disabled{color:#c9aeda}
+@media (min-width:760px) and (min-height:501px){
+ body .game{max-width:1060px;width:94vw}
+ .game>#boardview:not(.zoom-expanded),.game>#boardPlaceholder.active{max-width:none!important;align-self:center}
+ body .game>.tray{width:min(42dvh,378px)!important}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #splash .splash-inner{display:grid;grid-template-columns:1fr 1fr;width:min(78vw,720px);gap:14px}
+ #titleWord{grid-column:1/3}#heart{grid-row:2/4;justify-self:center}
+ #splashStart,#startAlbum{width:100%;min-width:0;padding:6px;font-size:16px}
+}
+#splash #startGear{z-index:4}
+#splash #startAlbum[hidden],#modal #next[hidden]{display:none!important}
+#settings #mute[aria-pressed=true]{opacity:.52}
+#settings input:disabled{opacity:.42}
+@media(max-width:350px){.header-tools button.icon-header{min-width:37px!important;padding:5px!important}.header-tools{gap:2px}}
+@media(min-width:760px) and (min-height:501px){.game>.tray{align-self:center}.game>header{width:min(100%,780px);align-self:center}}
 </style></head><body>
 <div class="splash-screen" id="splash" role="dialog" aria-modal="true" aria-label="ゲームスタート"><div class="splash-inner">
-<img id="brandArt" width="144" height="144" alt="">
-<div class="splash-title">ぴたどっと</div>
-<button id="splashStart" class="splash-start" type="button" disabled aria-label="ゲームスタート"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3 21 12 6 21z"/></svg> <span id="startLabel">はじめる</span></button><button class="album-button" id="startAlbum" disabled>作品帳</button>
+<button id="startGear" class="gear" aria-label="設定"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="24" cy="24" r="13"/><path transform="rotate(0 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(45 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(90 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(135 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(180 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(225 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(270 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(315 24 24)" d="M24 4V10" stroke-linecap="round"/></g></svg></button>
+<div class="splash-title" id="titleWord">ぴたどっと</div>
+<div id="heart" aria-hidden="true"><i style="grid-area:2/1"></i><i style="grid-area:2/2"></i><i style="grid-area:2/4"></i><i style="grid-area:2/5"></i><i style="grid-area:3/2"></i><i style="grid-area:3/3"></i><i style="grid-area:3/4"></i><i style="grid-area:4/3"></i><i style="grid-area:1/2"></i><b></b><em></em></div>
+<button id="splashStart" class="splash-start" type="button" disabled aria-label="ゲームスタート"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3 21 12 6 21z"/></svg> <span id="startLabel">はじめる</span></button><button class="album-button" id="startAlbum" disabled><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M23 19Q18 10 8 10C3 10 4 6 7 6Q20 6 23 19M23 21Q16 15 5 15C1 15 2 11 5 11Q17 11 23 21M25 19Q30 10 40 10C45 10 44 6 41 6Q28 6 25 19M25 21Q32 15 43 15C47 15 46 11 43 11Q31 11 25 21M23.3 24Q17 16 5 19Q2 20 2 23V36Q2 39 6 39Q20 39 22 41Q24 43 26 41Q28 39 42 39Q46 39 46 36V23Q46 20 43 19Q31 16 24.7 24V37Q24 38 23.3 37Z"/><path d="M7 26Q13 23 19 27M29 27Q35 23 41 26" fill="none" stroke="var(--paper,#f3dcff)" stroke-width="2" stroke-linecap="round"/><path d="M36 18.4H41.5V24L38.8 22L36 24Z" fill="#ff5395"/></svg><span id="albumLabel">作品帳</span></button>
 </div></div>
-<dialog id="album"><div class="album-head"><h2 id="albumTitle">作品帳</h2><button id="albumBack" class="album-button">閉じる</button></div><div id="albumGrid"></div><div id="albumDetail" hidden><div id="artFrame"></div><button id="replay" class="album-button">もう一度遊ぶ</button></div></dialog><main class="game"><header><div class="header-left"><span class="tag"></span><h1 id="level">1</h1></div><span id="moves" aria-hidden="true"></span><div class="header-tools"><button class="tool icon-header" id="home" aria-label="スタート画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8M6 10v10h5v-6h3v6h4V10"/></svg></button><button class="tool icon-header" id="sound" aria-label="音のオン・オフ" title="音のオン・オフ" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-wave" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg></button><button class="tool icon-header" id="zoomReset" aria-label="拡縮リセット" title="拡縮リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6M12 9v6"/></svg></button><button class="tool icon-header" id="reset" aria-label="リセット" title="リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 6"/><path d="M4 4v7h7"/></svg></button><details id="developer"><summary aria-label="開発者メニュー">⋯</summary><div class="dev-list"><button id="devAutoAll">開発者オート ×4</button><button id="restartGame">最初から</button></div></details></div></header><div class="progress" aria-label="進捗"><div class="track"><i id="bar"></i></div><span id="pct">0%</span></div><div id="training" style="font-size:12px;color:#65577c;line-height:1.5;margin:6px auto 8px;max-width:380px"></div><div class="boardview" id="boardview"><button type="button" id="zoomExit" aria-label="拡縮リセット" title="拡縮リセット">⤢</button><canvas id="board" aria-label="パズル盤面"></canvas></div><div class="tray" id="tray" aria-label="一時保管トレー"></div><div id="msg" role="status"></div><div class="item-bar" id="itemBar" aria-label="お助けアイテム">
+<dialog id="album"><div class="album-head"><h2 id="albumTitle">作品帳</h2><button id="albumBack" class="album-button">閉じる</button></div><div id="albumGrid"></div><div id="albumDetail" hidden><div id="artFrame"></div><button id="replay" class="album-button">もう一度遊ぶ</button></div></dialog><dialog id="settings" aria-labelledby="settingsTitle">
+<button id="dismiss" aria-label="閉じる">×</button><h2 id="settingsTitle">設定</h2>
+<section><div class="pref"><button id="mute" aria-label="ミュート"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M4 18H13L25 7V41L13 30H4Z"/><path id="waves" d="M31 15Q40 24 31 33M37 8Q52 24 37 40" fill="none" stroke="currentColor" stroke-width="4"/></svg></button><label for="volume" id="volumeLabel">効果音</label><output id="percent"></output></div>
+<input type="range" id="volume" min="0" max="100"></section>
+<section class="pref"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g stroke="currentColor" stroke-width="3" fill="none"><rect x="14" y="5" width="20" height="38" rx="5"/><path d="M8 15L4 21 8 27 4 33M40 15L44 21 40 27 44 33M21 38H27"/></g></svg><label for="vibration" id="vibeLabel">振動</label><input type="checkbox" role="switch" id="vibration"></section>
+<section><div class="pref"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M21 3A21 21 0 1 0 45 28Q18 33 21 3"/></svg><span id="themeLabel">テーマ</span></div><div id="themes"><button data-mode="light">ライト</button><button data-mode="dark">ダーク</button><button data-mode="system">端末</button></div></section>
+<section class="pref"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g stroke="currentColor" fill="none" stroke-width="3"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="9" ry="20"/><path d="M5 18H43M5 30H43"/></g></svg><label for="language" id="langLabel">言語</label><select id="language"><option value="ja">日本語</option><option value="en">English</option></select></section>
+</dialog><div id="saveWarning" role="alert" hidden></div><main class="game"><header><div class="header-left"><span class="tag"></span><h1 id="level">1</h1></div><span id="moves" aria-hidden="true"></span><div class="header-tools"><button class="tool icon-header" id="home" aria-label="スタート画面に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8M6 10v10h5v-6h3v6h4V10"/></svg></button><button class="tool icon-header" id="zoomReset" aria-label="拡縮リセット" title="拡縮リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 12h6M12 9v6"/></svg></button><button class="tool icon-header" id="reset" aria-label="リセット" title="リセット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 6"/><path d="M4 4v7h7"/></svg></button><details id="developer"><summary aria-label="開発者メニュー">⋯</summary><div class="dev-list"><button id="devAutoAll">開発者オート ×4</button><button id="restartGame">最初から</button></div></details><button class="tool icon-header gear" id="gameGear" aria-label="設定"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="24" cy="24" r="13"/><path transform="rotate(0 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(45 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(90 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(135 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(180 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(225 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(270 24 24)" d="M24 4V10" stroke-linecap="round"/><path transform="rotate(315 24 24)" d="M24 4V10" stroke-linecap="round"/></g></svg></button></div></header><div class="progress" aria-label="進捗"><div class="track"><i id="bar"></i></div><span id="pct">0%</span></div><div id="training" style="font-size:12px;color:#65577c;line-height:1.5;margin:6px auto 8px;max-width:380px"></div><div class="boardview" id="boardview"><button type="button" id="zoomExit" aria-label="拡縮リセット" title="拡縮リセット">⤢</button><canvas id="board" aria-label="パズル盤面"></canvas></div><div class="tray" id="tray" aria-label="一時保管トレー"></div><div id="msg" role="status"></div><div class="item-bar" id="itemBar" aria-label="お助けアイテム">
 <!-- Automatic solve / cancel: circular action surrounding a play triangle -->
 <button type="button" class="item-button" id="autoStart" aria-label="オートプレイを開始" aria-pressed="false" title="オート：最大48マスを正解配置（トレー経由あり）">
 <svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ico-auto-ring" cx="24" cy="24" r="16"/><path class="ico-auto-play" d="m20 16 13 8-13 8z"/><g class="ico-auto-pause"><rect x="18" y="16" width="5" height="16" rx="1.7"/><rect x="27" y="16" width="5" height="16" rx="1.7"/></g></svg>
@@ -338,7 +415,7 @@ body {background:radial-gradient(ellipse at top,#fcf4ff,#efe5f8 72%,#decce9)}
 <svg class="item-icon" viewBox="0 0 48 48" aria-hidden="true"><g fill="#f28cab" stroke="#ac6188" stroke-width="1.5"><rect x="5" y="9" width="10" height="10" rx="2"/><rect x="14" y="9" width="10" height="10" rx="2"/><rect x="5" y="18" width="10" height="10" rx="2"/></g><g fill="#64c8df" stroke="#428fa8" stroke-width="1.5"><rect x="28" y="21" width="10" height="10" rx="2"/><rect x="37" y="21" width="8" height="10" rx="2"/><rect x="28" y="30" width="10" height="10" rx="2"/></g><path d="M25 7q15 0 15 9m-4-3 4 4 3-5M23 41Q8 41 8 31m-3 4 3-5 4 4" fill="none" stroke="#6d5eae" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 </div>
-<div class="item-palette" id="itemPalette" hidden aria-label="アイテムの選択"><div class="palette-head"><strong id="paletteTitle" aria-hidden="true"></strong><button type="button" id="paletteClose" aria-label="閉じる">×</button></div><div class="palette-grid" id="paletteGrid"></div></div><div class="foot" id="foot"></div></main><div class="preview" id="modal"><div class="panel"><h2 id="modalTitle" aria-label="ステージクリア">CLEAR!</h2><canvas id="target"></canvas><div class="wininfo" id="wininfo" hidden></div><div class="actions"><button class="tool" id="winAlbum">作品帳</button><button class="tool icon-header" id="close" aria-label="スタート画面へ">ホーム</button><button class="tool icon-header" id="next" aria-label="次のレベル" hidden>次のステージへ</button></div></div></div><script>
+<div class="item-palette" id="itemPalette" hidden aria-label="アイテムの選択"><div class="palette-head"><strong id="paletteTitle" aria-hidden="true"></strong><button type="button" id="paletteClose" aria-label="閉じる">×</button></div><div class="palette-grid" id="paletteGrid"></div></div><div class="foot" id="foot"></div></main><div class="preview" id="modal"><div class="panel"><h2 id="modalTitle" aria-label="ステージクリア">CLEAR!</h2><canvas id="target"></canvas><div class="wininfo" id="wininfo" hidden></div><div class="actions"><button id="close" aria-label="ホーム"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M4 22Q2 20 5 17L21 3Q24 1 27 3L43 17Q48 22 41 24V40Q41 44 37 44H11Q7 44 7 40V24Z"/><path fill="#ff5597" d="M18 44V33Q18 29 22 29H26Q30 29 30 33V44Z"/></svg></button><button id="winAlbum" aria-label="作品帳"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M23 19Q18 10 8 10C3 10 4 6 7 6Q20 6 23 19M23 21Q16 15 5 15C1 15 2 11 5 11Q17 11 23 21M25 19Q30 10 40 10C45 10 44 6 41 6Q28 6 25 19M25 21Q32 15 43 15C47 15 46 11 43 11Q31 11 25 21M23.3 24Q17 16 5 19Q2 20 2 23V36Q2 39 6 39Q20 39 22 41Q24 43 26 41Q28 39 42 39Q46 39 46 36V23Q46 20 43 19Q31 16 24.7 24V37Q24 38 23.3 37Z"/><path d="M7 26Q13 23 19 27M29 27Q35 23 41 26" fill="none" stroke="var(--paper,#f3dcff)" stroke-width="2" stroke-linecap="round"/><path d="M36 18.4H41.5V24L38.8 22L36 24Z" fill="#ff5395"/></svg></button><button id="next" aria-label="次のステージ" hidden><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M7 24H41M26 9L41 24 26 39" stroke="white" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></button></div></div></div><script>
  'use strict';const S=16,TRAY_SIZE=72,C={"K":"#28213e","H":"#ff4d95","R":"#ff88b9","L":"#ffc2dc","W":"#fff9f3","Y":"#ffda39","O":"#ff952b","A":"#d85c24","B":"#43b7f3","U":"#2784d6","C":"#9bebfc","G":"#65d74c","N":"#269f49","E":"#f9d8ae","D":"#86502f","Q":"#ee4957","S":"#a876e7","V":"#424269"};
 const LEVELS=[{"name":"ハートクリスタル","w":8,"h":8,"bg":"#ffeaf3"},{"name":"トロピカルフィッシュ","w":20,"h":20,"bg":"#b4f0ff"},{"name":"フラワー","w":22,"h":22,"bg":"#edffe5"},{"name":"ペンギン","w":24,"h":24,"bg":"#dcdfff"},{"name":"オレンジ","w":25,"h":25,"bg":"#fff1cb"},{"name":"アヒル","w":30,"h":30,"bg":"#c6efff"},{"name":"キノコ","w":30,"h":30,"bg":"#e8ffdc"},{"name":"クリームソーダ","w":32,"h":32,"bg":"#c9fdff"},{"name":"ロケット","w":34,"h":34,"bg":"#9ebdff"},{"name":"おとぎの城","w":36,"h":36,"bg":"#ffddeb"}];let level=0,W=24,H=26,n=W*H,art=[],target=[],cells=[],initial=[],board=[],tray=[],sel=null,history=[],moves=0,done=false;const idx=(x,y)=>y*W+x;const PIXEL_ART=[["........","..KK.KK.",".KWHHHK.",".KHHHHK.",".KHHHRK.","..KHRK..","...KK...","........"],["....................","....................","..........K.........",".........KKK........","........KKOK........","......KKOOOOK....KKK","....KKOOWWOOOK..KKKK","...KKOOOWWOWWKKKKOO.","...KOOOOWWOWWOKKOOO.","..KOKOOOWWOWWOOKOOK.","..KOOOOOWWOWWOOKOOK.","..KOOOOOWWOWWOOKOOK.","...KOROOWWOWWOKKOOOK","...KKOOOWWOWWKK.KKKK","....KKOOWWKKKK...K..","......KKKKOKK.......",".........KKK........","..........K.........","....................","...................."],["......................","......................","..........KKK.........","........KKHHHKK.......","........RRRRHHK.......",".......KRRRRHHHK......",".......KHHHHHHHK......",".....KKKHHHHHHHKKK....","...KKHHHKKKKKKKHHHKK..","...KRRHHHKYYYKHHRRRK..","..KHRRHHKYYYYYKHRRRHK.","..KHRRHHKYYYYYKHHHHHK.","..KHHHHKKYYYYYKKKHHHK.","...KHHKHHKYYYKHHHKHK..","...KKKHHRRKKKRRRHHKK..",".....KHHRRRHHRRRHHK...","......KHHHHKHHHHHK....",".......KKKKKKKKKK.....",".....KKKKKKNKKKKKK....","....KKGGGKKNKKGGGKK...","....KGGGGGKNKGGGGGK...",".....KGGGKKNKKGGGK...."],["........................","........................","..........KKKKK.........","........KKVVVVVKK.......",".......KKVVVVVVVKK......","......KKVVVWWWVVVKK.....",".....KKVVWWWWWWWVVKK....",".....KVVVWWWWWWWVVVK....",".....KVVWWWWWWWWWVVK....","....KVVVWWWWWWWWWVVVK...","....KVVVWKWWWWWKWVVVK...","....KVVWWKWWWWWKWWVVK...","....KVVWWKWWWWWKWWVVK...","....KVVWWWWAWYWWWWVVK...","...KKVVWWWWOOOOWWWVVKK..","..KBBKVWRWWOOOOWRWVKBBK.","..KBBKVVWWWWWWWWWVVKBBK.","..KBBKKVWWWWWWWWWVKKBBK.","...KBBKKVWWWWWWWVKKBBK..","....KKKKKVVWWWVVKKKKK...","......KOKKVVVVVKKOK.....","......KOOOKKKKKOOOK.....","......KKKKKK.KKKKKK.....","........................"],[".........................",".................KKKK....","...............KKGGGGKK..",".............KKKGGGGNGKK.",".............KKGGGNNGGGK.",".............KKGGNGGGGGK.",".........KKKKKKKNGGGGGKK.",".......KKOOOOOOOKKGGGKK..",".....KKWWYYOOOOOOOKKK....","....KKWYYYYYOOOOOOOKK....","....KYYYYYYYYOOOOOOOK....","...KOOYYYYYYOOOOOOOOOK...","..KKOOOYYYYOOOOOOOOOOKK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KOOOOOOOOOOOOOOOOOOOK..","..KKOOOOOOOOOOAOOOOOOKK..","...KOOOOOOOOOOOAAOOOOK...","....KOOOOOOOOOAAAAOOK....","....KKOOOOOOOOOAAOOKK....",".....KKOOOOOOOOOOOKK.....",".......KKOOOOOOOKK.......",".........KKKKKKK.........","........................."],["..............................","..............................","..............KKKK............","............KKYYYYKK..........","...........KYYYYYYYYK.........","..........KYYYYYYYYYYK........",".........KYYYYYYYYYYYYK.......",".........KYYYYYYYYYYYYK.......","........KYYYYYYYYYYYYYYK......","........KYYYYYYYYYYYYYYK......","........KYYYYYYYYYYYYYYK......","........KYYYKKYYYYYYKKYK......","........KYYYKKYYYYYYKKYK......","........KYYYKKYYYYYYKKYK......","........KKYYYYYYYYYYYYK.......",".......KKRRRRYKOOOOOKRRRR...K.","......KYYRRRRYKOOOOOKRRRR.KKK.",".....KYYKKKKKYKOAAAOKYYYKKKYK.","....KYKKYYYYYKKKKKKKKYYYYKYYK.","....KKKYYYYYYYKKKKYYYYYYYKYYK.","....KKYYYYYYYYYKYYYYYYYYYKYYK.","....KKKYYYYYYYKKYYYYYYYYYKYYK.",".....KKKYYYYYKKYYYYYYYYYKYYYK.","......KYKKKKKYYYYYYYYYYKKKKKK.",".......KKYYYYYYYYYYYYKKK......","........KKKYYYYYYYYKKKK.......","..........KKKKKKKKKOOOK.......","..........KOOOK...KOOOK.......","..........KKKKK...KKKKK.......",".............................."],["..............................","..............................","..............................","............KKKKKKK...........",".........KKKHHHHHHHKKK........",".......KKHHHHHHHHHHHHHKK......","......KHHHHHHHHWWHHHHHHHK.....",".....KHHHHHHHHWWWWHHHHHHHK....","....KHHHHHHHHWWWWWWHHHHHHHK...","....KHHHWWHHHWWWWWWHHHHHHHK...","...KHHHWWWWHHHWWWWHHHWWWHHHK..","...KHHWWWWWWHHHWWHHHWWWWWHHK..","...KHHWWWWWWHHHHHHHHWWWWWHHK..","...KHHHWWWWHHHHHHHHHWWWWWHHK..","....KHHHWWHHHHHHHHHHHWWWHHK...","....KHHHHHHHHHHHHHHHHHHHHHK...",".....KHHHHHHHHHHHHHHHHHHHK....","......KHHHHHHHHHHHHHHHHHK.....",".......KKHHKKKKKKKKKHHKK......",".........KKKEEEEEEEKKK........","...........KEEEEEEEK..........","...........KEKEEEKEK..........","...........KEKEEEKEK..........","...........KREEEEERK..........","...........KEEKEKEEK..........","...........KEEEKEEEK..........","...........KEEEEEEEK..........","...........KKKKKKKKK..........","..............................",".............................."],[".....................DD.........","..................KQQDD.........",".................KQRQDD.........","...............KKKQQQQK...KKH...","..............KWWKKQQKK...KKH...","............KKKWWWKKKK...KKH....","...........KKWWKKKKKK....KKH....","...........KWWWWWWWWKK...KKH....",".........KKKWWWWWWWWKWKKKKH.....",".........KWKKWWWWWWKKWWKKKH.....",".........KKWKKWWWWKKWWKKKHK.....","...........KKWKKKKWWKK.KKH......",".......KBCCCCKKKKKKKCCCKKK......",".......KBBBBBBBBBBBBBBBBBK......",".......KKKKKKKKKKKKKKKKKKK......","........KKGCGGGGGGGGGGGKK.......",".........KGCGGGGGGWGGGGK........",".........KGCGGGGGGGGGGGK........",".........KGCGGWGGGGGGGGK........",".........KKCGGGGGGGGGGKK........",".........KKCGGGGGGGWGGKK........",".........KKCGGGGGGGGGGKK........","..........KCGGGGGGGGGGK.........","..........KGGGGGGGGGGGK.........","..........KGGGGGGGGGGGK.........","..........KKKKKKKKKKKKK.........","..............KBBK..............","..............KBBK..............","..............KBBK..............","..........KBBBBBBBBBBK..........","..........KBBBBBBBBBBK..........","..........KKKKKKKKKKKK.........."],["..................................","..................................","................K.................","...............KHK................","...............HHHK...............","..............KHHHKK..............",".............KHHHHHKK.............",".............KHHHHHHK.............","............KHHHHHHHHK............","...........KHHHHHHHHHKK...........","...........KHHHHHHHHHHKK..........","..........KHKKKKKKKKKKHKK.........","..........KKWWWWWWWWWWWKK.........","..........KKWWWKKKKWWWWKK.........","..........KKWWKBBBBKWWWKK.........","..........KKWKBBWCBBKWWKK.........","..........KKKBBCCCCBBKWKK.........","..........KKKBCCCCCCBKWKK.........","..........KKKBCCCCCCBKWKK.........","..........KKKBBCCCCBBKWKK.........","..........KKWKBBCCBBKWWKK.........",".........KKKWWKBBBBKWWWKK.........","........KHKKWWWKKKKWWWWKK.........",".......KKHKKWWUUUUUUUWWKKK........",".......KHHHKKWWWWWWWWWKKHHK.......","......KHHHHHKKWWWWWWWKKHHHHK......",".....KKKKKKHKKKKKKKKKKKKKKKKK.....","........KKKKKKKKKKKKKKKKK.........","...........K..KOYYOK.K............","..............KOYYK...............","..............KKOOK...............","...............KOKK...............","................OK................",".................K................"],["....................................","................KYYYY...............","................KYYYY...............","................KYYYY...............","................KHKK................","...............KKHHKK...............","..............KKHHHHK...............",".............KKHHHHHHK..............",".............KHHHHHHHHK.............","......KKKKKKKKKKKKKKKKKK....KKKKK...","......KKKKKK..KWWWWWWK......KKKKK...",".....KKHHHHKK.KWWWWWWK.....KKHHHKK..",".....KKHHHHKK.KWWWWWWK.....KKHHHKK..",".....KHHHHHHK.KWWWWWWK.....KHHHHHK..","....KKHHHHHHKKKWWWWWWK....KKHHHHHKK.","....KHHHHHHHHKKWWWWWWK....KHHHHHHHK.","...KKHHHHKKKKKKWWWWWWKKKKKKHHHHHHHKK","...KKKKKKKWWWWHHHHHHHHWWWWKKKKKKKKKK","....KWWWWKWWWWHHHHHHHHWWWWKWWWWWWWK.","....KWWWWKWWWWKKKKKKKKWWWWKWWWWWWWK.","....KWWWWKWWWWWWWWWWWWWWWWKWWWWWWWK.","....KWWWWKWWWWWWWWWWWWWWWWKWWWWWWWK.","....KWKKKKWWWWWWKKKWWWWWWWKWKKKWWWK.","....KWKVKKWWWWWWKVKWWWWWWWKWKVKWWWK.","....KWKVKKWWWWWWKVKWWWWWWWKWKVKWWWK.","....KWKKKKWWWWWWKKKWWWWWWWKWKKKWWWK.","....KWWWWKWWWWWKKKKKKKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOOOOOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","....KWWWWKWWWWWKOYYYOKWWWWKWWWWWWWK.","..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.","..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..","....................................","....................................","...................................."]];
 const DECO=[[],[[2,3,255,254,250,255],[3,3,255,254,250,255],[17,3,255,254,250,255],[18,3,255,254,250,255],[2,4,255,254,250,255],[3,4,255,254,250,255],[17,4,255,254,250,255],[18,4,255,254,250,255],[0,16,255,254,253,255],[1,16,255,254,253,255],[4,16,255,254,253,255],[5,16,255,254,253,255],[8,16,255,254,253,255],[9,16,255,254,253,255],[12,16,255,254,253,255],[13,16,255,254,253,255],[16,16,255,254,253,255],[17,16,255,254,253,255],[0,17,75,186,240,255],[1,17,75,186,240,255],[2,17,75,186,240,255],[3,17,75,186,240,255],[4,17,75,186,240,255],[5,17,75,186,240,255],[6,17,75,186,240,255],[7,17,75,186,240,255],[8,17,75,186,240,255],[9,17,75,186,240,255],[10,17,75,186,240,255],[11,17,75,186,240,255],[12,17,75,186,240,255],[13,17,75,186,240,255],[14,17,75,186,240,255],[15,17,75,186,240,255],[16,17,75,186,240,255],[17,17,75,186,240,255],[18,17,75,186,240,255],[19,17,75,186,240,255],[0,18,75,186,240,255],[1,18,75,186,240,255],[2,18,75,186,240,255],[3,18,75,186,240,255],[4,18,75,186,240,255],[5,18,75,186,240,255],[6,18,75,186,240,255],[7,18,75,186,240,255],[8,18,75,186,240,255],[9,18,75,186,240,255],[10,18,75,186,240,255],[11,18,75,186,240,255],[12,18,75,186,240,255],[13,18,75,186,240,255],[14,18,75,186,240,255],[15,18,75,186,240,255],[16,18,75,186,240,255],[17,18,75,186,240,255],[18,18,75,186,240,255],[19,18,75,186,240,255],[0,19,75,186,240,255],[1,19,75,186,240,255],[2,19,75,186,240,255],[3,19,75,186,240,255],[4,19,75,186,240,255],[5,19,75,186,240,255],[6,19,75,186,240,255],[7,19,75,186,240,255],[8,19,75,186,240,255],[9,19,75,186,240,255],[10,19,75,186,240,255],[11,19,75,186,240,255],[12,19,75,186,240,255],[13,19,75,186,240,255],[14,19,75,186,240,255],[15,19,75,186,240,255],[16,19,75,186,240,255],[17,19,75,186,240,255],[18,19,75,186,240,255],[19,19,75,186,240,255]],[[2,2,255,214,57,255],[1,3,255,214,57,255],[2,3,255,214,57,255],[3,3,255,214,57,255],[2,4,255,214,57,255],[20,10,255,214,57,255],[19,11,255,214,57,255],[20,11,255,214,57,255],[21,11,255,214,57,255],[20,12,255,214,57,255]],[[2,3,255,254,251,255],[21,3,255,254,251,255],[21,11,255,254,251,255],[0,23,255,253,248,255],[1,23,255,253,248,255],[2,23,255,253,248,255],[3,23,255,253,248,255],[4,23,255,253,248,255],[5,23,255,253,248,255],[6,23,255,253,248,255],[7,23,255,253,248,255],[8,23,255,253,248,255],[9,23,255,253,248,255],[10,23,255,253,248,255],[11,23,255,253,248,255],[12,23,255,253,248,255],[13,23,255,253,248,255],[14,23,255,253,248,255],[15,23,255,253,248,255],[16,23,255,253,248,255],[17,23,255,253,248,255],[18,23,255,253,248,255],[19,23,255,253,248,255],[20,23,255,253,248,255],[21,23,255,253,248,255],[22,23,255,253,248,255],[23,23,255,253,248,255]],[[2,2,255,214,57,255],[1,3,255,214,57,255],[2,3,255,214,57,255],[3,3,255,214,57,255],[2,4,255,214,57,255],[23,19,255,214,57,255],[22,20,255,214,57,255],[23,20,255,214,57,255],[24,20,255,214,57,255],[23,21,255,214,57,255]],[[6,2,255,254,253,255],[7,2,255,254,253,255],[8,2,255,254,253,255],[1,3,255,254,253,255],[2,3,255,254,253,255],[3,3,255,254,253,255],[4,3,255,254,253,255],[5,3,255,254,253,255],[6,3,255,254,253,255],[7,3,255,254,253,255],[8,3,255,254,253,255],[9,3,255,254,253,255],[10,3,255,254,253,255],[25,3,255,75,146,255],[26,3,255,75,146,255],[27,3,255,75,146,255],[28,3,255,75,146,255],[0,4,255,254,253,255],[1,4,255,254,253,255],[2,4,255,254,253,255],[3,4,255,254,253,255],[4,4,255,254,253,255],[5,4,255,254,253,255],[6,4,255,254,253,255],[7,4,255,254,253,255],[8,4,255,254,253,255],[9,4,255,254,253,255],[10,4,255,254,253,255],[25,4,255,75,146,255],[26,4,255,75,146,255],[27,4,255,75,146,255],[28,4,255,75,146,255],[0,5,255,254,253,255],[1,5,255,254,253,255],[2,5,255,254,253,255],[3,5,255,254,253,255],[4,5,255,254,253,255],[5,5,255,254,253,255],[6,5,255,254,253,255],[7,5,255,254,253,255],[8,5,255,254,253,255],[9,5,255,254,253,255],[10,5,255,254,253,255],[26,5,255,75,146,255],[27,5,255,75,146,255],[1,6,255,254,253,255],[2,6,255,254,253,255],[3,6,255,254,253,255],[4,6,255,254,253,255],[5,6,255,254,253,255],[6,6,255,254,253,255],[7,6,255,254,253,255],[8,6,255,254,253,255],[25,8,255,254,253,255],[26,8,255,254,253,255],[27,8,255,254,253,255],[28,8,255,254,253,255],[24,9,255,254,253,255],[25,9,255,254,253,255],[26,9,255,254,253,255],[27,9,255,254,253,255],[28,9,255,254,253,255],[29,9,255,254,253,255],[25,10,255,254,253,255],[26,10,255,254,253,255],[27,10,255,254,253,255],[28,10,255,254,253,255],[0,25,66,196,84,255],[1,25,66,196,84,255],[2,25,66,196,84,255],[5,25,66,196,84,255],[6,25,66,196,84,255],[7,25,66,196,84,255],[10,25,66,196,84,255],[11,25,66,196,84,255],[12,25,66,196,84,255],[15,25,66,196,84,255],[16,25,66,196,84,255],[17,25,66,196,84,255],[20,25,66,196,84,255],[21,25,66,196,84,255],[22,25,66,196,84,255],[25,25,66,196,84,255],[26,25,66,196,84,255],[27,25,66,196,84,255],[0,26,142,232,108,255],[1,26,142,232,108,255],[2,26,142,232,108,255],[3,26,142,232,108,255],[4,26,142,232,108,255],[5,26,142,232,108,255],[6,26,142,232,108,255],[7,26,142,232,108,255],[8,26,142,232,108,255],[9,26,142,232,108,255],[10,26,142,232,108,255],[11,26,142,232,108,255],[12,26,142,232,108,255],[13,26,142,232,108,255],[14,26,142,232,108,255],[15,26,142,232,108,255],[16,26,142,232,108,255],[17,26,142,232,108,255],[18,26,142,232,108,255],[19,26,142,232,108,255],[20,26,142,232,108,255],[21,26,142,232,108,255],[22,26,142,232,108,255],[23,26,142,232,108,255],[24,26,142,232,108,255],[25,26,142,232,108,255],[26,26,142,232,108,255],[27,26,142,232,108,255],[28,26,142,232,108,255],[29,26,142,232,108,255],[0,27,142,232,108,255],[1,27,142,232,108,255],[2,27,142,232,108,255],[3,27,142,232,108,255],[4,27,142,232,108,255],[5,27,142,232,108,255],[6,27,142,232,108,255],[7,27,142,232,108,255],[8,27,142,232,108,255],[9,27,142,232,108,255],[10,27,142,232,108,255],[11,27,142,232,108,255],[12,27,142,232,108,255],[13,27,142,232,108,255],[14,27,142,232,108,255],[15,27,142,232,108,255],[16,27,142,232,108,255],[17,27,142,232,108,255],[18,27,142,232,108,255],[19,27,142,232,108,255],[20,27,142,232,108,255],[21,27,142,232,108,255],[22,27,142,232,108,255],[23,27,142,232,108,255],[24,27,142,232,108,255],[25,27,142,232,108,255],[26,27,142,232,108,255],[27,27,142,232,108,255],[28,27,142,232,108,255],[29,27,142,232,108,255],[0,28,142,232,108,255],[1,28,142,232,108,255],[2,28,142,232,108,255],[3,28,142,232,108,255],[4,28,142,232,108,255],[5,28,142,232,108,255],[6,28,142,232,108,255],[7,28,142,232,108,255],[8,28,142,232,108,255],[9,28,142,232,108,255],[10,28,142,232,108,255],[11,28,142,232,108,255],[12,28,142,232,108,255],[13,28,142,232,108,255],[14,28,142,232,108,255],[15,28,142,232,108,255],[16,28,142,232,108,255],[17,28,142,232,108,255],[18,28,142,232,108,255],[19,28,142,232,108,255],[20,28,142,232,108,255],[21,28,142,232,108,255],[22,28,142,232,108,255],[23,28,142,232,108,255],[24,28,142,232,108,255],[25,28,142,232,108,255],[26,28,142,232,108,255],[27,28,142,232,108,255],[28,28,142,232,108,255],[29,28,142,232,108,255],[0,29,142,232,108,255],[1,29,142,232,108,255],[2,29,142,232,108,255],[3,29,142,232,108,255],[4,29,142,232,108,255],[5,29,142,232,108,255],[6,29,142,232,108,255],[7,29,142,232,108,255],[8,29,142,232,108,255],[9,29,142,232,108,255],[10,29,142,232,108,255],[11,29,142,232,108,255],[12,29,142,232,108,255],[13,29,142,232,108,255],[14,29,142,232,108,255],[15,29,142,232,108,255],[16,29,142,232,108,255],[17,29,142,232,108,255],[18,29,142,232,108,255],[19,29,142,232,108,255],[20,29,142,232,108,255],[21,29,142,232,108,255],[22,29,142,232,108,255],[23,29,142,232,108,255],[24,29,142,232,108,255],[25,29,142,232,108,255],[26,29,142,232,108,255],[27,29,142,232,108,255],[28,29,142,232,108,255],[29,29,142,232,108,255]],[[1,26,75,198,94,255],[2,26,75,198,94,255],[5,26,75,198,94,255],[6,26,75,198,94,255],[23,26,75,198,94,255],[24,26,75,198,94,255],[27,26,75,198,94,255],[28,26,75,198,94,255],[1,27,75,198,94,255],[2,27,75,198,94,255],[5,27,75,198,94,255],[6,27,75,198,94,255],[23,27,75,198,94,255],[24,27,75,198,94,255],[27,27,75,198,94,255],[28,27,75,198,94,255],[0,28,142,232,108,255],[1,28,75,198,94,255],[2,28,75,198,94,255],[3,28,142,232,108,255],[4,28,142,232,108,255],[5,28,75,198,94,255],[6,28,75,198,94,255],[7,28,142,232,108,255],[8,28,142,232,108,255],[9,28,142,232,108,255],[10,28,142,232,108,255],[11,28,142,232,108,255],[12,28,142,232,108,255],[13,28,142,232,108,255],[14,28,142,232,108,255],[15,28,142,232,108,255],[16,28,142,232,108,255],[17,28,142,232,108,255],[18,28,142,232,108,255],[19,28,142,232,108,255],[20,28,142,232,108,255],[21,28,142,232,108,255],[22,28,142,232,108,255],[23,28,75,198,94,255],[24,28,75,198,94,255],[25,28,142,232,108,255],[26,28,142,232,108,255],[27,28,75,198,94,255],[28,28,75,198,94,255],[29,28,142,232,108,255],[0,29,142,232,108,255],[1,29,142,232,108,255],[2,29,142,232,108,255],[3,29,142,232,108,255],[4,29,142,232,108,255],[5,29,142,232,108,255],[6,29,142,232,108,255],[7,29,142,232,108,255],[8,29,142,232,108,255],[9,29,142,232,108,255],[10,29,142,232,108,255],[11,29,142,232,108,255],[12,29,142,232,108,255],[13,29,142,232,108,255],[14,29,142,232,108,255],[15,29,142,232,108,255],[16,29,142,232,108,255],[17,29,142,232,108,255],[18,29,142,232,108,255],[19,29,142,232,108,255],[20,29,142,232,108,255],[21,29,142,232,108,255],[22,29,142,232,108,255],[23,29,142,232,108,255],[24,29,142,232,108,255],[25,29,142,232,108,255],[26,29,142,232,108,255],[27,29,142,232,108,255],[28,29,142,232,108,255],[29,29,142,232,108,255]],[[3,4,255,214,57,255],[2,5,255,214,57,255],[3,5,255,214,57,255],[4,5,255,214,57,255],[3,6,255,214,57,255],[29,18,255,214,57,255],[28,19,255,214,57,255],[29,19,255,214,57,255],[30,19,255,214,57,255],[29,20,255,214,57,255]],[[28,3,69,216,247,255],[29,3,69,216,247,255],[27,4,69,216,247,255],[28,4,69,216,247,255],[29,4,69,216,247,255],[30,4,69,216,247,255],[27,5,69,216,247,255],[28,5,69,216,247,255],[29,5,69,216,247,255],[30,5,69,216,247,255],[28,6,69,216,247,255],[29,6,69,216,247,255],[3,7,255,214,57,255],[2,8,255,214,57,255],[3,8,255,214,57,255],[4,8,255,214,57,255],[3,9,255,214,57,255],[27,9,255,214,57,255],[26,10,255,214,57,255],[27,10,255,214,57,255],[28,10,255,214,57,255],[27,11,255,214,57,255],[29,17,255,214,57,255],[28,18,255,214,57,255],[29,18,255,214,57,255],[30,18,255,214,57,255],[29,19,255,214,57,255],[3,28,254,254,254,255],[4,28,254,254,254,255],[5,28,254,254,254,255],[6,28,254,254,254,255],[26,28,254,254,254,255],[27,28,254,254,254,255],[28,28,254,254,254,255],[29,28,254,254,254,255],[30,28,254,254,254,255],[2,29,254,254,254,255],[3,29,254,254,254,255],[4,29,254,254,254,255],[5,29,254,254,254,255],[6,29,254,254,254,255],[7,29,254,254,254,255],[24,29,254,254,254,255],[25,29,254,254,254,255],[26,29,254,254,254,255],[27,29,254,254,254,255],[28,29,254,254,254,255],[29,29,254,254,254,255],[30,29,254,254,254,255],[31,29,254,254,254,255],[32,29,254,254,254,255],[1,30,254,254,254,255],[2,30,254,254,254,255],[3,30,254,254,254,255],[4,30,254,254,254,255],[5,30,254,254,254,255],[6,30,254,254,254,255],[7,30,254,254,254,255],[8,30,254,254,254,255],[23,30,254,254,254,255],[24,30,254,254,254,255],[25,30,254,254,254,255],[26,30,254,254,254,255],[27,30,254,254,254,255],[28,30,254,254,254,255],[29,30,254,254,254,255],[30,30,254,254,254,255],[31,30,254,254,254,255],[32,30,254,254,254,255],[33,30,254,254,254,255],[2,31,254,254,254,255],[3,31,254,254,254,255],[4,31,254,254,254,255],[5,31,254,254,254,255],[6,31,254,254,254,255],[7,31,254,254,254,255],[23,31,254,254,254,255],[24,31,254,254,254,255],[25,31,254,254,254,255],[26,31,254,254,254,255],[27,31,254,254,254,255],[28,31,254,254,254,255],[29,31,254,254,254,255],[30,31,254,254,254,255],[31,31,254,254,254,255],[32,31,254,254,254,255],[33,31,254,254,254,255],[3,32,254,254,254,255],[4,32,254,254,254,255],[5,32,254,254,254,255],[6,32,254,254,254,255],[24,32,254,254,254,255],[25,32,254,254,254,255],[26,32,254,254,254,255],[27,32,254,254,254,255],[28,32,254,254,254,255],[29,32,254,254,254,255],[30,32,254,254,254,255],[31,32,254,254,254,255],[32,32,254,254,254,255],[26,33,254,254,254,255],[27,33,254,254,254,255],[28,33,254,254,254,255],[29,33,254,254,254,255],[30,33,254,254,254,255]],[[3,3,255,254,253,255],[4,3,255,254,253,255],[5,3,255,254,253,255],[6,3,255,254,253,255],[7,3,255,254,253,255],[2,4,255,254,253,255],[3,4,255,254,253,255],[4,4,255,254,253,255],[5,4,255,254,253,255],[6,4,255,254,253,255],[7,4,255,254,253,255],[8,4,255,254,253,255],[3,5,255,254,253,255],[4,5,255,254,253,255],[5,5,255,254,253,255],[6,5,255,254,253,255],[7,5,255,254,253,255],[30,6,255,254,253,255],[31,6,255,254,253,255],[32,6,255,254,253,255],[33,6,255,254,253,255],[34,6,255,254,253,255],[29,7,255,254,253,255],[30,7,255,254,253,255],[31,7,255,254,253,255],[32,7,255,254,253,255],[33,7,255,254,253,255],[34,7,255,254,253,255],[35,7,255,254,253,255],[30,8,255,254,253,255],[31,8,255,254,253,255],[32,8,255,254,253,255],[33,8,255,254,253,255],[34,8,255,254,253,255],[4,25,255,77,149,255],[5,25,255,77,149,255],[6,25,255,77,149,255],[7,25,255,77,149,255],[29,25,255,77,149,255],[30,25,255,77,149,255],[31,25,255,77,149,255],[32,25,255,77,149,255],[3,26,255,77,149,255],[4,26,255,77,149,255],[5,26,255,134,187,255],[6,26,255,134,187,255],[7,26,255,77,149,255],[8,26,255,77,149,255],[28,26,255,77,149,255],[29,26,255,77,149,255],[30,26,255,134,187,255],[31,26,255,134,187,255],[32,26,255,77,149,255],[33,26,255,77,149,255],[2,27,255,77,149,255],[3,27,255,77,149,255],[4,27,255,134,187,255],[5,27,255,134,187,255],[6,27,255,134,187,255],[7,27,255,134,187,255],[8,27,255,77,149,255],[9,27,255,77,149,255],[27,27,255,77,149,255],[28,27,255,77,149,255],[29,27,255,134,187,255],[30,27,255,134,187,255],[31,27,255,134,187,255],[32,27,255,134,187,255],[33,27,255,77,149,255],[34,27,255,77,149,255],[2,28,255,77,149,255],[3,28,255,134,187,255],[4,28,255,134,187,255],[5,28,255,251,242,255],[6,28,255,251,242,255],[7,28,255,134,187,255],[8,28,255,134,187,255],[9,28,255,77,149,255],[27,28,255,77,149,255],[28,28,255,134,187,255],[29,28,255,134,187,255],[30,28,255,251,242,255],[31,28,255,251,242,255],[32,28,255,134,187,255],[33,28,255,134,187,255],[34,28,255,77,149,255],[2,29,255,77,149,255],[3,29,255,134,187,255],[4,29,255,134,187,255],[5,29,255,251,242,255],[6,29,255,251,242,255],[7,29,255,134,187,255],[8,29,255,134,187,255],[9,29,255,77,149,255],[27,29,255,77,149,255],[28,29,255,134,187,255],[29,29,255,134,187,255],[30,29,255,251,242,255],[31,29,255,251,242,255],[32,29,255,134,187,255],[33,29,255,134,187,255],[34,29,255,77,149,255],[2,30,255,77,149,255],[3,30,255,77,149,255],[4,30,255,134,187,255],[5,30,255,134,187,255],[6,30,255,134,187,255],[7,30,255,134,187,255],[8,30,255,77,149,255],[9,30,255,77,149,255],[27,30,255,77,149,255],[28,30,255,77,149,255],[29,30,255,134,187,255],[30,30,255,134,187,255],[31,30,255,134,187,255],[32,30,255,134,187,255],[33,30,255,77,149,255],[34,30,255,77,149,255],[3,31,255,77,149,255],[4,31,255,77,149,255],[5,31,255,134,187,255],[6,31,255,134,187,255],[7,31,255,77,149,255],[8,31,255,77,149,255],[28,31,255,77,149,255],[29,31,255,77,149,255],[30,31,255,134,187,255],[31,31,255,134,187,255],[32,31,255,77,149,255],[33,31,255,77,149,255],[4,32,255,77,149,255],[5,32,255,77,149,255],[6,32,255,77,149,255],[7,32,255,77,149,255],[29,32,255,77,149,255],[30,32,255,77,149,255],[31,32,255,77,149,255],[32,32,255,77,149,255],[0,33,123,220,114,255],[1,33,123,220,114,255],[2,33,123,220,114,255],[3,33,123,220,114,255],[4,33,123,220,114,255],[5,33,123,220,114,255],[6,33,123,220,114,255],[7,33,123,220,114,255],[8,33,123,220,114,255],[9,33,123,220,114,255],[10,33,123,220,114,255],[11,33,123,220,114,255],[12,33,123,220,114,255],[13,33,123,220,114,255],[14,33,123,220,114,255],[15,33,123,220,114,255],[16,33,123,220,114,255],[17,33,123,220,114,255],[18,33,123,220,114,255],[19,33,123,220,114,255],[20,33,123,220,114,255],[21,33,123,220,114,255],[22,33,123,220,114,255],[23,33,123,220,114,255],[24,33,123,220,114,255],[25,33,123,220,114,255],[26,33,123,220,114,255],[27,33,123,220,114,255],[28,33,123,220,114,255],[29,33,123,220,114,255],[30,33,123,220,114,255],[31,33,123,220,114,255],[32,33,123,220,114,255],[33,33,123,220,114,255],[34,33,123,220,114,255],[35,33,123,220,114,255],[0,34,123,220,114,255],[1,34,123,220,114,255],[2,34,123,220,114,255],[3,34,123,220,114,255],[4,34,123,220,114,255],[5,34,123,220,114,255],[6,34,123,220,114,255],[7,34,123,220,114,255],[8,34,123,220,114,255],[9,34,123,220,114,255],[10,34,123,220,114,255],[11,34,123,220,114,255],[12,34,123,220,114,255],[13,34,123,220,114,255],[14,34,123,220,114,255],[15,34,123,220,114,255],[16,34,123,220,114,255],[17,34,123,220,114,255],[18,34,123,220,114,255],[19,34,123,220,114,255],[20,34,123,220,114,255],[21,34,123,220,114,255],[22,34,123,220,114,255],[23,34,123,220,114,255],[24,34,123,220,114,255],[25,34,123,220,114,255],[26,34,123,220,114,255],[27,34,123,220,114,255],[28,34,123,220,114,255],[29,34,123,220,114,255],[30,34,123,220,114,255],[31,34,123,220,114,255],[32,34,123,220,114,255],[33,34,123,220,114,255],[34,34,123,220,114,255],[35,34,123,220,114,255],[0,35,123,220,114,255],[1,35,123,220,114,255],[2,35,123,220,114,255],[3,35,123,220,114,255],[4,35,123,220,114,255],[5,35,123,220,114,255],[6,35,123,220,114,255],[7,35,123,220,114,255],[8,35,123,220,114,255],[9,35,123,220,114,255],[10,35,123,220,114,255],[11,35,123,220,114,255],[12,35,123,220,114,255],[13,35,123,220,114,255],[14,35,123,220,114,255],[15,35,123,220,114,255],[16,35,123,220,114,255],[17,35,123,220,114,255],[18,35,123,220,114,255],[19,35,123,220,114,255],[20,35,123,220,114,255],[21,35,123,220,114,255],[22,35,123,220,114,255],[23,35,123,220,114,255],[24,35,123,220,114,255],[25,35,123,220,114,255],[26,35,123,220,114,255],[27,35,123,220,114,255],[28,35,123,220,114,255],[29,35,123,220,114,255],[30,35,123,220,114,255],[31,35,123,220,114,255],[32,35,123,220,114,255],[33,35,123,220,114,255],[34,35,123,220,114,255],[35,35,123,220,114,255]]];
@@ -488,6 +565,7 @@ function refreshFeedback(){
  });
 }
 function startWave(origin,columns){
+ vibrateOnce();
  const start=performance.now(),selection=sel,arrival=new Map();
  const distance=i=>Math.hypot(i%columns-origin%columns,Math.floor(i/columns)-Math.floor(origin/columns));
  let radius=1;
@@ -623,7 +701,7 @@ function drawNearFinish(g){
 }
 const celebration=document.createElement('canvas');celebration.className='confetti';celebration.hidden=true;document.body.append(celebration);const cc=celebration.getContext('2d');function stopConfetti(){if(confettiFrame)cancelAnimationFrame(confettiFrame);confettiFrame=0;celebration.hidden=true}function celebrate(){stopConfetti();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;celebration.hidden=false;const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;celebration.width=w*d;celebration.height=h*d;cc.setTransform(d,0,0,d,0,0);const start=performance.now(),colors=['#f4ca39','#62bac9','#ec9cac','#8472b2','#fff9ed','#a7d36b'];const parts=Array.from({length:155},(_,i)=>({x:w/2+(Math.random()-.5)*w*.45,y:h*.36+(Math.random()-.5)*80,vx:(Math.random()-.5)*w*.95,vy:-130-Math.random()*420,r:3+Math.random()*5,angle:Math.random()*6,spin:(Math.random()-.5)*8,c:colors[i%colors.length]}));function frame(now){const t=(now-start)/1000;cc.clearRect(0,0,w,h);if(t>3.1){stopConfetti();return}for(const p of parts){cc.save();cc.translate(p.x+p.vx*t,p.y+p.vy*t+240*t*t);cc.rotate(p.angle+p.spin*t);cc.globalAlpha=Math.min(1,(3.1-t)*1.2);cc.fillStyle=p.c;cc.fillRect(-p.r,-p.r/2,p.r*2,p.r);cc.restore()}confettiFrame=requestAnimationFrame(frame)}confettiFrame=requestAnimationFrame(frame)}
 function hideModal(){$('modal').classList.remove('show');$('modal').querySelector('.panel').classList.remove('win');$('next').hidden=true;$('wininfo').hidden=true;stopConfetti()}
-function checkWin(){colorComplete();if(done&&pending.size===0&&winWaiting){stopAuto();winWaiting=false;resetZoom();updateStages();setMsg('');$('modalTitle').textContent=clearedLevels.size===LEVELS.length?'ALL CLEAR!':'CLEAR!';$('wininfo').textContent='stage'+String(level+1).padStart(2,'0');$('wininfo').hidden=false;$('next').hidden=replaying||level===LEVELS.length-1;draw(tc,true);$('modal').querySelector('.panel').classList.add('win');$('modal').classList.add('show');celebrate();if(devAllRunning)queueDeveloperNext()}}
+function checkWin(){colorComplete();if(done&&pending.size===0&&winWaiting){vibrateOnce(28);stopAuto();winWaiting=false;resetZoom();updateStages();setMsg('');$('modalTitle').textContent=clearedLevels.size===LEVELS.length?'ALL CLEAR!':'CLEAR!';$('wininfo').textContent='stage'+String(level+1).padStart(2,'0');$('wininfo').hidden=true;$('next').hidden=replaying||level===LEVELS.length-1;draw(tc,true);$('modal').querySelector('.panel').classList.add('win');$('modal').classList.add('show');celebrate();if(devAllRunning)queueDeveloperNext()}}
 function render(){paint();let count=cells.filter(i=>board[i]===target[i]).length;let p=Math.floor(count/cells.length*100);$('pct').textContent=p+'%';$('bar').style.width=p+'%';$('moves').textContent=moves+' 手';if(count===cells.length&&!done){done=true;sel=null;winWaiting=true;}$('reset').disabled=done;$('autoStart').disabled=done||!!powerMode;updateItemButtons();checkpoint();if(needFinalGlow()&&!fxFrame)fxFrame=requestAnimationFrame(tickSparkles);checkWin()}
 function neighbors(i){let x=i%W,y=Math.floor(i/W),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H)a.push(idx(xx,yy))}return a}// Flood-fill connected incorrect stones of the same color, then prioritize the clicked underlying color.
 function cluster(i){const c=board[i],t=target[i],a=[i],seen=new Set(a);if(!c||c===t)return [];for(let k=0;k<a.length;k++)for(const j of neighbors(a[k]))if(!seen.has(j)&&board[j]===c&&board[j]!==target[j]){seen.add(j);a.push(j)}return a.filter(j=>target[j]===t).concat(a.filter(j=>target[j]!==t))}
@@ -651,7 +729,7 @@ function accountMove(stone,dest,i,kind){if(!activeMotionAudit)return;activeMotio
 let STEP_MS=32,FLIGHT_MS=235,SLIDE_MS=180;let winWaiting=false,soundEnabled=true,audio=null,flightFrame=0;
 const motion=document.createElement('canvas');motion.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none;z-index:7';motion.setAttribute('aria-hidden','true');document.body.append(motion);const mc=motion.getContext('2d');
 function unlockSound(){if(!soundEnabled)return;try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio?.state==='suspended')audio.resume().catch(()=>{});}catch(e){}}
-function pop(){if(!soundEnabled||!audio||audio.state!=='running')return;try{const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(850+Math.random()*90,t);osc.frequency.exponentialRampToValueAtTime(390,t+.047);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+.052);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.057);}catch(e){}}
+function pop(){if(!soundEnabled||!audio||audio.state!=='running')return;try{const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(850+Math.random()*90,t);osc.frequency.exponentialRampToValueAtTime(390,t+.047);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065*prefs.volume/100,t+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+.052);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.057);}catch(e){}}
 function clearMotion(){const d=Math.min(2,window.devicePixelRatio||1),width=motion.clientWidth,height=motion.clientHeight,w=Math.round(width*d),h=Math.round(height*d);if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}mc.setTransform(d,0,0,d,0,0);mc.clearRect(0,0,width,height)}
 function cancelFlights(){motionClockStart=null;lastFlightFrame=null;pending.clear();if(flightFrame)cancelAnimationFrame(flightFrame);flightFrame=0;clearMotion();winWaiting=false}
 function loc(source,i,color){return {source,i,correct:source==='board'&&target[i]===color}}
@@ -878,14 +956,14 @@ document.addEventListener('contextmenu', event => event.preventDefault());
 // Enable area effects in a narrow, immediately adjacent band outside the
 // normal board viewport (without stealing touches from the tool bar/tray).
 document.addEventListener('pointermove',e=>{
- if(!['line','area'].includes(chooseMode)||view.contains(e.target))return;
+ if($('settings').open||!['line','area'].includes(chooseMode)||view.contains(e.target))return;
  const r=view.getBoundingClientRect(),v=positionToCell(e.clientX,e.clientY);
  const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
  if(e.clientX>=r.left-margin&&e.clientX<r.right+margin&&e.clientY>=r.top-margin&&e.clientY<r.bottom+margin)setPowerHover(e.clientX,e.clientY);
  else if(hoverPoint){hoverPoint=null;hoverCell=null;requestPaint()}
 });
 document.addEventListener('pointerup',e=>{
- if(!['line','area'].includes(chooseMode)||view.contains(e.target))return;
+ if($('settings').open||!['line','area'].includes(chooseMode)||view.contains(e.target))return;
  if(e.target.closest('button,.item-bar,.item-palette,.tray,nav,header'))return;
  const r=view.getBoundingClientRect(),q=positionToCell(e.clientX,e.clientY);
  const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
@@ -902,8 +980,8 @@ $('devAutoAll').onclick=()=>{
  stopPower(true);closePalette();sel=null;
  if(done)queueDeveloperNext();else startDevAuto();
 };
-$('sound').onclick=()=>{soundEnabled=!soundEnabled;$('sound').classList.toggle('muted',!soundEnabled);$('sound').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){unlockSound();pop()}};
-$('close').onclick=hideModal;$('modal').onclick=e=>{};$('next').onclick=()=>{if(done&&level<LEVELS.length-1)configure(level+1)};$('reset').onclick=()=>{if(done)return;if(devAllRunning)stopDevAll();fresh()};
+
+$('close').onclick=hideModal;$('modal').onclick=e=>{};$('next').onclick=()=>{if(done&&!replaying&&level<LEVELS.length-1){stopDevAll();playStage(level+1)}};$('reset').onclick=()=>{if(done)return;if(devAllRunning)stopDevAll();fresh()};
 
 // Compare complete legal solution paths; retain the shortest among the tested strategies.
 function solvePath(target,board,tray,W,H,capacity=72){
@@ -946,7 +1024,7 @@ function solvePath(target,board,tray,W,H,capacity=72){
  let best=null;for(let mode=0;mode<12;mode++){let p=run(mode,best?best.length:active.length*3+1);if(p&&(!best||p.length<best.length))best=p}return best;
 }
 let devAllRunning=false,devTransitionTimer=0,devRunEpoch=0;
-function updateDevButton(){const b=$('devAutoAll');b.textContent=devAllRunning?'開発者オートを停止':'開発者オート ×4';b.classList.toggle('running',devAllRunning);b.setAttribute('aria-pressed',String(devAllRunning));b.title=devAllRunning?'開発者：全ステージ自動（4倍速）を停止':'開発者：現在の盤面から個数制限なしで自動プレイ（4倍速）'}
+function updateDevButton(){const b=$('devAutoAll');b.textContent=devAllRunning?tr('開発者オートを停止','Stop autoplay'):tr('開発者オート ×4','Autoplay ×4');b.classList.toggle('running',devAllRunning);b.setAttribute('aria-pressed',String(devAllRunning));b.title=prefs.language==='en'?b.textContent:devAllRunning?'開発者：全ステージ自動（4倍速）を停止':'開発者：現在の盤面から個数制限なしで自動プレイ（4倍速）'}
 function stopDevAll(){devAllRunning=false;devRunEpoch++;clearTimeout(devTransitionTimer);devTransitionTimer=0;stopAuto();updateDevButton()}
 function startDevAuto(){if(!devAllRunning||done)return;closePalette();unlockSound();autoStones=0;autoMoved=0;autoActions=0;autoState='running';route=[];autoRecovery=0;startMotionAudit('auto');autoUI();autoTimer=setTimeout(autoTick,30)}
 function queueDeveloperNext(){
@@ -955,13 +1033,13 @@ function queueDeveloperNext(){
  clearTimeout(devTransitionTimer);
  devTransitionTimer=setTimeout(()=>{
   if(!devAllRunning||epoch!==devRunEpoch)return;
-  if(level>=LEVELS.length-1){stopDevAll();return}
+  if(replaying||level>=LEVELS.length-1){stopDevAll();return}
   configure(level+1);
   if(devAllRunning)startDevAuto();
  },250);
 }
 let autoState='idle',autoTimer=0,autoInternal=false,autoPlan=null,route=[],autoRecovery=0;
-function autoUI(){const isRunning=autoState==='running'&&!devAllRunning;$('autoStart').setAttribute('aria-pressed',String(isRunning));$('autoStart').setAttribute('aria-label',isRunning?'オートプレイを停止':'オートプレイを開始');$('autoStart').title='オート：1回最大48マスを正解配置。再度押すと停止';$('autoStart').classList.toggle('running',isRunning);updateItemButtons()}
+function autoUI(){const isRunning=autoState==='running'&&!devAllRunning;$('autoStart').setAttribute('aria-pressed',String(isRunning));$('autoStart').setAttribute('aria-label',isRunning?tr('オートプレイを停止','Stop autoplay'):tr('オートプレイを開始','Autoplay'));$('autoStart').title=tr('オート：1回最大48マスを正解配置。再度押すと停止','Autoplay up to 48 tiles. Tap again to stop.');$('autoStart').classList.toggle('running',isRunning);updateItemButtons()}
 function speed(){return devAllRunning?4:1}
 function stopAuto(){if(activeMotionAudit?.kind==='auto')finishMotionAudit(autoStones);autoRecovery=0;clearTimeout(autoTimer);autoTimer=0;autoPlan=null;route=[];autoState='idle';STEP_MS=32;FLIGHT_MS=235;SLIDE_MS=180;autoUI();if(lastMotionAudit?.kind==='auto')updateAuditTooltip(lastMotionAudit)}
 function chooseAuto(){if(!route.length)route=solvePath(target,board,tray,W,H,TRAY_SIZE)||[];return route.shift()||null}
@@ -986,7 +1064,7 @@ function performAuto(p){
  }
  return ok;
 }
-function autoTick(){if(autoState!=='running')return;if(done){stopAuto();return}if(!devAllRunning&&(autoStones>=AUTO_STONE_LIMIT||autoActions>=36||autoMoved>=AUTO_MOTION_LIMIT)){stopAuto();sel=null;render();return}if(pending.size){autoTimer=setTimeout(autoTick,35);return}const p=chooseAuto();if(!p){stopAuto();if(devAllRunning)stopDevAll();setMsg('オートの進行先が見つかりません');return}autoPlan=p;if(p.from==='board'){if(board[p.i]===p.color)selectBoard(p.i);else sel=null}else{const i=tray.indexOf(p.color);if(i>=0)selectTrayColor(i);else sel=null}render();setMsg('オートプレイ中');autoTimer=setTimeout(()=>{if(autoState!=='running'||autoPlan!==p)return;let v=speed();STEP_MS=32/v;FLIGHT_MS=235/v;SLIDE_MS=180/v;autoInternal=true;let ok=false;
+function autoTick(){if($('settings').open)return;if(autoState!=='running')return;if(done){stopAuto();return}if(!devAllRunning&&(autoStones>=AUTO_STONE_LIMIT||autoActions>=36||autoMoved>=AUTO_MOTION_LIMIT)){stopAuto();sel=null;render();return}if(pending.size){autoTimer=setTimeout(autoTick,35);return}const p=chooseAuto();if(!p){stopAuto();if(devAllRunning)stopDevAll();setMsg('オートの進行先が見つかりません');return}autoPlan=p;if(p.from==='board'){if(board[p.i]===p.color)selectBoard(p.i);else sel=null}else{const i=tray.indexOf(p.color);if(i>=0)selectTrayColor(i);else sel=null}render();setMsg('オートプレイ中');autoTimer=setTimeout(()=>{if(autoState!=='running'||autoPlan!==p)return;let v=speed();STEP_MS=32/v;FLIGHT_MS=235/v;SLIDE_MS=180/v;autoInternal=true;let ok=false;
  try{ok=performAuto(p)}catch(err){console.error('Auto move:',err)}finally{autoInternal=false;STEP_MS=32;FLIGHT_MS=235;SLIDE_MS=180}
  if(!ok){route=[];sel=null;autoRecovery++;if(autoRecovery>2){stopAuto();if(devAllRunning)stopDevAll();setMsg('オートを継続できません。手動操作またはリセットをお試しください');return}}
  else autoRecovery=0;
@@ -1128,7 +1206,7 @@ function powerReleaseWave(){
  moves+=groupCount;powerMoved+=assignments.length;
  return true;
 }
-function powerTick(){
+function powerTick(){if($('settings').open)return;
  powerTimer=0;if(!powerMode)return;
  if(pending.size){powerTimer=setTimeout(powerTick,30);return}
  if(done){stopPower(true);return}
@@ -1167,7 +1245,7 @@ function openTargetMode(mode){
  if(mode==='line'){
   const opts=document.createElement('div');opts.className='mode-options';
   for(const [v,icon] of [['row','━'],['col','┃']]){
-   const b=document.createElement('button');b.textContent=icon;b.title=v==='row'?'横1列':'縦1列';b.setAttribute('aria-label',b.title);b.className=v===lineAxis?'active':'';
+   const b=document.createElement('button');b.textContent=icon;b.title=v==='row'?tr('横1列','Row'):tr('縦1列','Column');b.setAttribute('aria-label',b.title);b.className=v===lineAxis?'active':'';
    b.onclick=()=>{lineAxis=v;for(const child of opts.children)child.classList.toggle('active',child===b);requestPaint()};opts.append(b)
   }$('paletteGrid').append(opts)
  }
@@ -1438,7 +1516,7 @@ window.__cp27={
   }
 };
 window.__cp26=window.__cp27;window.__cp25=window.__cp27;window.__cp24=window.__cp27;window.__cp22=window.__cp27;
-$('brandArt').src=$('brandIcon').href;
+
 const touchIcon=document.createElement('link');
 touchIcon.rel='apple-touch-icon';touchIcon.href=$('brandIcon').href;document.head.append(touchIcon);
 let stageKeys=[],sessionActive=false,replaying=false,albumIndex=null;
@@ -1455,14 +1533,14 @@ function stageKey(i){
 function writeProgress(){
  const json=JSON.stringify(progress);
  if(lastSaved===json)return;
- try{localStorage.setItem(progressKey()+'.album',json);lastSaved=json}catch(error){console.warn('Progress save failed',error)}
+ try{localStorage.setItem(progressKey()+'.album',json);lastSaved=json;$('saveWarning').hidden=true}catch(error){warnSave()}
 }
 function readProgress(){
  stageKeys=LEVELS.map((_,i)=>stageKey(i));
  let saved;
  try{saved=JSON.parse(localStorage.getItem(progressKey()+'.album'))}catch{}
  if(Array.isArray(saved?.cleared)){
-  progress.cleared=stageKeys.filter(key=>saved.cleared.includes(key));
+  progress.cleared=stageKeys.filter(key=>saved.cleared.some(old=>typeof old==='string'&&old.slice(0,old.lastIndexOf('-'))===key.slice(0,key.lastIndexOf('-'))));
   progress.current=stageKeys.includes(saved.current?.key)?saved.current:null;
   progress.finishedCount=Number.isInteger(saved.finishedCount)?saved.finishedCount:0;
  }else{
@@ -1471,9 +1549,10 @@ function readProgress(){
  for(let i=0;i<stageKeys.length;i++)if(progress.cleared.includes(stageKeys[i]))clearedLevels.add(i);
 }
 function checkpoint(){
- if(!sessionActive||replaying||devAllRunning)return;
+ if(!sessionActive||replaying)return;
  const key=stageKeys[level];
  if(done){
+  saveStageProgress(Math.min(level+1,LEVELS.length-1));
   if(!clearedLevels.has(level)){clearedLevels.add(level);progress.cleared.push(key)}
   progress.current=null;
   if(clearedLevels.size===LEVELS.length)progress.finishedCount=LEVELS.length;
@@ -1488,7 +1567,7 @@ function nextCampaignStage(){
 }
 function updateStart(){
  const next=nextCampaignStage();
- const label=next<0?'作品帳を見る':progress.current?'つづきから':
+ const label=prefs.language==='en'?(next<0?'View album':progress.current?'Continue':progress.finishedCount>0&&next>=progress.finishedCount?'Play new stages':progress.cleared.length?'Continue':'Start'):next<0?'作品帳を見る':progress.current?'つづきから':
   progress.finishedCount>0&&next>=progress.finishedCount?'新着ステージから遊ぶ':
   progress.cleared.length?'つづきから':'はじめる';
  $('startLabel').textContent=label;$('splashStart').setAttribute('aria-label',label);
@@ -1513,7 +1592,7 @@ function albumArt(i){
  return canvas;
 }
 function showGalleryGrid(){
- albumIndex=null;$('albumTitle').textContent='作品帳';$('albumBack').textContent='閉じる';
+ albumIndex=null;$('albumTitle').textContent=tr('作品帳','Album');$('albumBack').textContent=tr('閉じる','Close');
  $('albumGrid').hidden=false;$('albumDetail').hidden=true;
 }
 function openAlbum(){
@@ -1524,7 +1603,7 @@ function openAlbum(){
   if(!card.disabled)thumb.append(albumArt(i));
   card.append(thumb,stageName(i));grid.append(card);
   card.onclick=()=>{
-   albumIndex=i;$('albumTitle').textContent=stageName(i);$('albumBack').textContent='一覧へ';
+   albumIndex=i;$('albumTitle').textContent=stageName(i);$('albumBack').textContent=tr('一覧へ','Back');
    $('artFrame').replaceChildren(albumArt(i));grid.hidden=true;$('albumDetail').hidden=false;
   };
  });
@@ -1548,14 +1627,92 @@ $('home').onclick=showStart;
 $('close').onclick=showStart;
 $('restartGame').onclick=()=>{
  $('developer').open=false;
- if(!confirm('進行をリセットしてstage01から始めますか？'))return;
+ if(!confirm(tr('作品帳と進行をリセットしてstage01から始めますか？','Reset the album and progress and restart at stage01?')))return;
  stopDevAll();clearedLevels.clear();progress={cleared:[],current:null,finishedCount:0};saveStageProgress(0);writeProgress();playStage(0);
 };
 document.addEventListener('pointerdown',event=>{
  if($('developer').open&&!$('developer').contains(event.target))$('developer').open=false;
 });
+const prefs={volume:70,muted:false,vibration:true,theme:'system',language:'ja'};
+const themeQuery=matchMedia('(prefers-color-scheme: dark)');
+try{
+ const stored=JSON.parse(localStorage.getItem('pitadot.settings.v1'));
+ if(stored){
+  if(Number.isFinite(stored.volume))prefs.volume=Math.max(0,Math.min(100,stored.volume));
+  prefs.muted=stored.muted===true;prefs.vibration=stored.vibration!==false;
+  if(['light','dark','system'].includes(stored.theme))prefs.theme=stored.theme;
+  if(stored.language==='en')prefs.language='en';
+ }
+}catch{}
+function tr(ja,en){return prefs.language==='en'?en:ja}
+function warnSave(){
+ $('saveWarning').textContent=tr('このブラウザに保存できません','Could not save in this browser');
+ $('saveWarning').hidden=false;
+}
+function vibrateOnce(duration=12){
+ if(prefs.vibration&&typeof navigator.vibrate==='function'){try{navigator.vibrate(duration)}catch{}}
+}
+function applyTheme(){
+ document.documentElement.classList.toggle('dark',prefs.theme==='dark'||(prefs.theme==='system'&&themeQuery.matches));
+}
+themeQuery.addEventListener?.('change',applyTheme);
+function updateAudio(){
+ soundEnabled=!prefs.muted&&prefs.volume>0;
+ $('volume').value=soundEnabled?prefs.volume:0;
+ $('percent').textContent=$('volume').value+'%';
+ $('waves').style.display=soundEnabled?'':'none';
+ $('mute').setAttribute('aria-pressed',String(!soundEnabled));
+}
+function applyPreferences(){
+ applyTheme();updateAudio();
+ document.documentElement.lang=prefs.language;
+ const canVibrate=typeof navigator.vibrate==='function';
+ $('vibration').disabled=!canVibrate;
+ $('vibration').checked=canVibrate&&prefs.vibration;$('language').value=prefs.language;
+ const names={titleWord:['ぴたどっと','PitaDot'],albumLabel:['作品帳','Album'],settingsTitle:['設定','Settings'],volumeLabel:['効果音','Sound effects'],vibeLabel:['振動','Vibration'],themeLabel:['テーマ','Theme'],langLabel:['言語','Language'],restartGame:['最初から','Start over'],replay:['もう一度遊ぶ','Play again']};
+ for(const [id,pair] of Object.entries(names))$(id).textContent=tr(...pair);
+ if(!canVibrate)$('vibeLabel').textContent=tr('振動（非対応）','Vibration (unavailable)');
+ const labels={home:['ホーム','Home'],startGear:['設定','Settings'],gameGear:['設定','Settings'],dismiss:['閉じる','Close'],mute:['ミュート','Mute'],close:['ホーム','Home'],winAlbum:['作品帳','Album'],next:['次のステージ','Next stage'],zoomReset:['拡縮リセット','Reset zoom'],reset:['リセット','Restart stage'],itemColor:['カラークリア（最大24個）','Clear color (24 tiles)'],itemLine:['ラインフィニッシュ','Clear a row or column'],itemArea:['エリアリペア（5×5）','Repair area (5×5)'],itemSwap:['シフト（最大24個）','Shift (24 tiles)']};
+ for(const [id,pair] of Object.entries(labels)){
+  const name=tr(...pair);$(id).setAttribute('aria-label',name);$(id).title=name;
+ }
+ const modes={light:['ライト','Light'],dark:['ダーク','Dark'],system:['端末','System']};
+ for(const btn of $('themes').children){
+  btn.textContent=tr(...modes[btn.dataset.mode]);
+  btn.setAttribute('aria-pressed',String(btn.dataset.mode===prefs.theme));
+ }
+ updateDevButton();autoUI();if(stageKeys.length)updateStart();
+}
+function storePrefs(){
+ try{localStorage.setItem('pitadot.settings.v1',JSON.stringify(prefs))}catch{warnSave()}
+}
+$('volume').oninput=e=>{prefs.volume=Number(e.target.value);prefs.muted=false;updateAudio();storePrefs()};
+$('volume').onchange=()=>{unlockSound();pop()};
+$('mute').onclick=()=>{
+ prefs.muted=soundEnabled;if(!prefs.volume)prefs.volume=70;
+ updateAudio();storePrefs();unlockSound();pop();
+};
+$('vibration').onchange=e=>{prefs.vibration=e.target.checked;storePrefs();vibrateOnce(22)};
+$('language').onchange=e=>{prefs.language=e.target.value;applyPreferences();storePrefs()};
+for(const btn of $('themes').children)btn.onclick=()=>{prefs.theme=btn.dataset.mode;applyPreferences();storePrefs()};
+$('gameGear').onclick=$('startGear').onclick=()=>{
+ $('developer').open=false;
+ clearTimeout(autoTimer);clearTimeout(powerTimer);
+ if(autoPlan){route=[];autoPlan=null}
+ $('settings').showModal();
+};
+$('dismiss').onclick=()=>$('settings').close();
+$('settings').onclick=e=>{
+ if(e.target!==$('settings'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+};
+$('settings').onclose=()=>{
+ if(autoState==='running')autoTimer=setTimeout(autoTick,50);
+ if(powerMode)powerTimer=setTimeout(powerTick,50);
+};
 async function initializeGame(){
- await fetchStagePack();
+ applyPreferences();await fetchStagePack();
  readProgress();configure(Math.max(0,nextCampaignStage()));updateStart();$('startAlbum').disabled=false;
  $('splashStart').disabled=false;
 }
