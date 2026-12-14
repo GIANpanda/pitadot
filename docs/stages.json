@@ -10,12 +10,22 @@
     },
     {
       "id": "stage002",
-      "image": "stages/stage002.png?v=5a6b5466134e",
+      "image": "stages/stage002.png?v=28c918164000",
       "bg": "#EEF4FF"
     },
     {
       "id": "stage003",
       "image": "stages/stage003.png?v=cf67de665d5a",
+      "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage004",
+      "image": "stages/stage004.png?v=5a6b5466134e",
+      "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage005",
+      "image": "stages/stage005.png?v=f3f96cc70269",
       "bg": "#EEF4FF"
     }
   ]
