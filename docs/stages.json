@@ -12,6 +12,11 @@
       "id": "stage002",
       "image": "stages/stage002.png?v=6da0a3b81d1d",
       "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage003",
+      "image": "stages/stage003.png?v=cf67de665d5a",
+      "bg": "#EEF4FF"
     }
   ]
 }

@@ -29,6 +29,20 @@
       "color_count": 4,
       "stones": 76,
       "bg": "#EEF4FF"
+    },
+    {
+      "drive_id": "1fgM49KH2b2-m-wNG-nZbb5Igd2O6sFBC",
+      "number": 3,
+      "original_name": "dot_42x42_20261214_204329_283_00.png",
+      "filename": "stage003.png",
+      "sha256": "cf67de665d5a4f3a17dad5c1a8307b9f3067666dd4450f26fd6fb51e2944ee56",
+      "pixel_sha256": "fa6ddf98793e251de2c5437d2a1825c99af435cd77b004c9eba1300698f3dae2",
+      "drive_md5": "1726f2895876b79aa3b8165a33af2deb",
+      "width": 42,
+      "height": 42,
+      "color_count": 12,
+      "stones": 1084,
+      "bg": "#EEF4FF"
     }
   ]
 }
