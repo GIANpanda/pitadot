@@ -240,10 +240,17 @@ function colorComplete(){
       if(!fxFrame)fxFrame=requestAnimationFrame(tickSparkles)
     }
   }
-  const expanded=capacityForColors(completedColors.size,cellsByColor.size);
+  const expanded=capacityForColors(completedColors.size);
   if(expanded>trayCapacity){
+    const previous=trayCapacity;
     trayCapacity=expanded;
     paintTray();
+    if(!gentleMotion.matches){
+      for(let i=previous;i<expanded;i++){
+        slots[i].animate?.([{transform:'scale(.78)',opacity:.35},{transform:'scale(1)',opacity:1}],
+          {duration:180,delay:12*((i-previous)%TRAY_STEP),easing:'ease-out'});
+      }
+    }
   }
 }
 

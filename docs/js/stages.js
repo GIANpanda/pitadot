@@ -1,5 +1,5 @@
 'use strict';
-const S=16,TRAY_SIZE=72,C={"K":"#28213e","H":"#ff4d95","R":"#ff88b9","L":"#ffc2dc","W":"#fff9f3","Y":"#ffda39","O":"#ff952b","A":"#d85c24","B":"#43b7f3","U":"#2784d6","C":"#9bebfc","G":"#65d74c","N":"#269f49","E":"#f9d8ae","D":"#86502f","Q":"#ee4957","S":"#a876e7","V":"#424269"};
+const S=16,TRAY_SIZE=60,C={"K":"#28213e","H":"#ff4d95","R":"#ff88b9","L":"#ffc2dc","W":"#fff9f3","Y":"#ffda39","O":"#ff952b","A":"#d85c24","B":"#43b7f3","U":"#2784d6","C":"#9bebfc","G":"#65d74c","N":"#269f49","E":"#f9d8ae","D":"#86502f","Q":"#ee4957","S":"#a876e7","V":"#424269"};
 const LEVELS=[], PIXEL_ART=[];
 const BASE_COLORS={...C};
 /* Bulk stage-pack API. mode:'replace' starts at stage01, mode:'append' extends the current set.

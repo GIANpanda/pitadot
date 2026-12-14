@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ぴたどっと｜トレーのデザイン比較</title>
+<link rel="stylesheet" href="./css/game.css?v=tray60">
+<style>
+html,body{position:static;height:auto;min-height:100dvh;overflow:auto!important;overscroll-behavior:auto!important}
+body{display:block;background:#f3f2fa;color:#3b285a}
+html.dark body{background:#1b192c}
+main{width:min(100%,1190px);margin:auto;padding:clamp(12px,3vw,28px)}
+header{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+h1{font-size:21px;margin:0}
+h2{font-size:16px;display:flex;gap:9px;align-items:center;margin:0 0 10px}
+h2 b{border-radius:9px;background:#7c41c3;color:#fff;padding:4px 9px;font-size:14px}
+p{font-size:13px;line-height:1.65;margin:12px 0 0;opacity:.83}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:16px}
+article,.choose{border-radius:20px;background:white;padding:14px;box-shadow:0 4px 15px #4c27730c}
+.dark article,.dark .choose{background:#302644}
+.choose{position:sticky;top:5px;z-index:5;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.choose div{display:flex;gap:5px}
+.choose button,header button{border:none;border-radius:12px;padding:0 11px;min-height:42px;background:#eee9f9;color:#683d8d;font:bold 14px system-ui;cursor:pointer}
+.choose button[aria-pressed=true]{background:#7630b7;color:white}
+output{font-weight:bold;font-size:14px}
+article .tray{width:100%!important;pointer-events:none}
+.dark article .tray{background:#422458;border-color:#734793}
+article:not(:first-child) .slot.locked::before,article:not(:first-child) .slot.locked::after{display:none}
+#dots .slot.locked{background:var(--cover);border:1px dashed var(--rim)}
+#dots .slot.locked::after{display:block;content:"";position:absolute;inset:40%;width:auto;height:auto;aspect-ratio:auto;mask:none;-webkit-mask:none;background:var(--dot);border-radius:50%;box-shadow:none;transform:none}
+#frost .slot.locked{background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);border:1px solid var(--rim);box-shadow:inset 0 -2px var(--rim)}
+#frost .slot.locked:nth-child(6n+39)::after{display:block;z-index:2;width:84%;background:var(--lock)}
+#frost .slot.locked:nth-child(6n+39)::before{display:block;position:absolute;content:"";left:calc(100% + 1px);top:50%;transform:translate(-50%,-50%);width:115%;height:100%;border-radius:12px;background:var(--cover);z-index:1}
+@media(max-width:520px){.choose{padding:10px}.choose button{padding:0 8px}article{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ぴたどっと｜トレー</h1><button id="theme">ダークに切替</button></header>
+<div class="choose"><div id="steps" aria-label="完成した色数"></div><output id="count"></output></div>
+<section>
+<article><h2><b>A</b>6枠をまとめるカバー</h2><div class="tray"></div><p>鍵ひとつで6枠。1色完成するとカバーがひとつ外れます。</p></article>
+<article id="dots"><h2><b>B</b>点線と小さなドット</h2><div class="tray"></div><p>枠ごとに点線を置き、使えるマスのくぼみを引き立てます。</p></article>
+<article id="frost"><h2><b>C</b>すりガラスのタイル</h2><div class="tray"></div><p>6枚のタイルの中央に鍵を置き、開く枠の数とまとまりを示します。</p></article>
+</section>
+</main>
+<script>
+const steps=document.getElementById('steps');
+const theme=document.getElementById('theme');
+theme.onclick=()=>{
+  const dark=document.documentElement.classList.toggle('dark');
+  theme.textContent=dark?'ライトに切替':'ダークに切替';
+};
+for(let n=0;n<=4;n++){
+  const b=document.createElement('button');
+  b.textContent=n?n+'色':'開始';
+  b.onclick=()=>update(n);
+  steps.append(b);
+}
+for(const tray of document.querySelectorAll('.tray')){
+  tray.setAttribute('aria-hidden','true');
+  for(let i=0;i<60;i++){
+    const slot=document.createElement('button');
+    slot.className='slot';
+    slot.tabIndex=-1;
+    if(i<9){
+      const gem=document.createElement('span');
+      gem.className='jewel';
+      gem.style.setProperty('--c',i<4?'#f25b9a':i<7?'#8b5bec':'#ffc344');
+      slot.append(gem);
+    }
+    tray.append(slot);
+  }
+}
+function update(n){
+  const size=36+6*n;
+  document.querySelector('output').textContent=size+' / 60 枠';
+  [...steps.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  for(const tray of document.querySelectorAll('.tray')){
+    [...tray.children].forEach((slot,i)=>{
+      const wasLocked=slot.disabled;
+      slot.disabled=i>=size;
+      slot.classList.toggle('locked',slot.disabled);
+      if(wasLocked&&!slot.disabled&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        slot.animate?.([{transform:'scale(.78)',opacity:.35},{transform:'scale(1)',opacity:1}],
+          {duration:180,delay:12*(i%6),easing:'ease-out'});
+      }
+    });
+  }
+}
+update(0);
+</script>
+</body>
+</html>

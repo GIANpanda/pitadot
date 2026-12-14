@@ -138,10 +138,28 @@ function groupedScramble(){
 
 const TRAY_START=36;
 let trayCapacity=TRAY_START;
-function capacityForColors(count,total){
-  const steps=Math.max(1,total-1);
-  return TRAY_START+Math.floor((TRAY_SIZE-TRAY_START)*Math.min(count,steps)/steps);
+const TRAY_STEP=6;
+function capacityForColors(count){
+  return Math.min(TRAY_SIZE,TRAY_START+count*TRAY_STEP);
 }
+
+// A packed legacy tray can exceed the new limit. Return only the excess to
+// vacant board cells, preferring matching holes. Never overwrite a stone.
+function restoreTray(saved){
+  const restored=saved.slice(0,TRAY_SIZE);
+  const extra=saved.slice(TRAY_SIZE).filter(Boolean);
+  const holes=cells.filter(i=>board[i]===null);
+  if(extra.length>holes.length)return null;
+  const unmatched=[];
+  for(const color of extra){
+    const at=holes.findIndex(i=>target[i]===color);
+    if(at<0)unmatched.push(color);
+    else board[holes.splice(at,1)[0]]=color;
+  }
+  for(const color of unmatched)board[holes.shift()]=color;
+  return restored;
+}
+
 function openTraySlots(){
   const ids=[];
   for(let i=0;i<trayCapacity;i++)if(!tray[i])ids.push(i);
@@ -159,10 +177,10 @@ function fresh(redraw=true,snap=null){
   moves=0;
   let restored=false;
   if(snap&&snap.key===stageKeys[level]&&Array.isArray(snap.board)&&snap.board.length===n&&
-     Array.isArray(snap.tray)&&snap.tray.length===TRAY_SIZE){
+     Array.isArray(snap.tray)&&[TRAY_SIZE,72].includes(snap.tray.length)){
     board=snap.board.slice();
-    tray=snap.tray.slice();
-    restored=integrity().ok;
+    tray=restoreTray(snap.tray);
+    restored=!!tray&&integrity().ok;
     if(restored&&Number.isSafeInteger(snap.moves))moves=snap.moves;
   }
   if(!restored){
@@ -171,9 +189,12 @@ function fresh(redraw=true,snap=null){
     board=initial.slice();
     tray=Array(TRAY_SIZE).fill(null);
   }
-  // Keep all stones usable in saves created with the former full-size tray.
-  const previous=restored&&Number.isInteger(snap.trayCapacity)?snap.trayCapacity:0;
-  trayCapacity=Math.min(TRAY_SIZE,Math.max(TRAY_START,previous,tray.filter(Boolean).length));
+  // Round up only when a legacy save already occupies extra groups.
+  const used=tray.filter(Boolean).length;
+  trayCapacity=Math.max(TRAY_START,Math.ceil(used/TRAY_STEP)*TRAY_STEP);
+  if(restored&&snap.tray.length===TRAY_SIZE&&Number.isInteger(snap.trayCapacity)){
+    trayCapacity=Math.max(trayCapacity,Math.min(TRAY_SIZE,Math.floor(snap.trayCapacity/TRAY_STEP)*TRAY_STEP));
+  }
   done=false;
   hideModal();
   setMsg('');

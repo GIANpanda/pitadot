@@ -531,10 +531,22 @@ html.dark .art-card:disabled{color:#c9aeda}
 #startGear,#gameGear{touch-action:manipulation}
 #devNotice{position:fixed;top:max(68px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:#312044;color:white;font:600 14px system-ui;padding:12px 18px;border-radius:20px;white-space:nowrap}
 
-.tray .slot.locked{opacity:1;background:#806e9421;border:1px dashed #88759866;box-shadow:none;cursor:default}
-.tray .slot.locked::after{content:"";position:absolute;inset:41%;background:#78678b66;border-radius:50%}
-html.dark .tray .slot.locked{background:#231b3344;border-color:#ceb4ec40}
-html.dark .slot.locked::after{background:#dec2ff66}
-@media(prefers-reduced-motion:no-preference){
-  .tray .slot{transition:background-color .22s,box-shadow .22s,border-color .22s}
+/* The four covers sit over real grid cells so unlocking never moves the board. */
+.tray{--cover:#ded6ee;--rim:#c5b7de;--lock:#8469ac;--line:#ffffff9c;--dot:#b8a6d1}
+html.dark .tray{--cover:#382648;--rim:#62477d;--lock:#d5b5f6;--line:#ffffff23;--dot:#87649d}
+.tray .slot.locked{opacity:1;background:none;border:0;box-shadow:none;cursor:default;overflow:visible}
+.tray .slot.locked:nth-child(6n+37)::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:calc(600% + 10px);box-sizing:border-box;
+  border:1px solid var(--rim);border-radius:7px;box-shadow:inset 0 1px var(--line);
+  background:linear-gradient(165deg,var(--line),transparent 68%),var(--cover)
+}
+.tray .slot.locked:nth-child(6n+39)::after{
+  content:"";position:absolute;top:50%;left:calc(100% + 1px);transform:translate(-50%,-50%);
+  width:min(72%,18px);aspect-ratio:1;background:var(--lock);
+  --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' d='M7 11V8a5 5 0 0 1 10 0v3'/%3E%3Cpath fill-rule='evenodd' d='M6 10h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zm5 7v2h2v-2a2 2 0 1 0-2 0'/%3E%3C/svg%3E");
+  -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat
+}
+.tray .slot.locked:nth-child(6n+38)::after,.tray .slot.locked:nth-child(6n+41)::after{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:3px;height:3px;
+  background:var(--dot);border-radius:50%;box-shadow:8px 0 var(--dot),-8px 0 var(--dot)
 }
