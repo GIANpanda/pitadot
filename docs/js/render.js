@@ -133,6 +133,7 @@ function draw(g,preview=false){
     g.setTransform(scale,0,0,scale,0,0);
     g.clearRect(0,0,W*S,H*S);
   }
+  const now=performance.now();
   const cellWidth=baseW*zoom/W, cellHeight=baseH*zoom/H;
   const left=-panX/cellWidth-1,top=-panY/cellHeight-1,right=(view.clientWidth-panX)/cellWidth+1,bottom=(view.clientHeight-panY)/cellHeight+1;
   // Cells are sorted by row. Skip offscreen rows entirely at higher zoom.
@@ -151,7 +152,8 @@ function draw(g,preview=false){
     g.lineWidth=.7;
     g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);
     if(c&&(preview||!pending.has(key('board',i)))){
-      drawBoardGem(g,x,y,c,c===t,selected?.has(i)&&selectionVisible(i),scale,palette[c])
+      drawBoardGem(g,x,y,c,c===t,selected?.has(i)&&selectionVisible(i),scale,palette[c]);
+      if(!preview&&c===t&&completionWaves.has(c))drawCompletionRim(g,i,x,y,completionWaves.get(c),now);
     }else{
       g.fillStyle=palette[t];
       g.fillRect(x+3,y+3,S-6,S-6);
@@ -163,7 +165,7 @@ function draw(g,preview=false){
   if(!preview){
     drawNearFinish(g);
     drawPowerPreview(g);
-    drawSparkles(g);
+
     drawGlints(g)
   }
 }
@@ -209,7 +211,8 @@ function requestPaint(){
   if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;paint();checkWin()})
 }
 let trayInitialized=false;
-const completedColors=new Set(),sparkles=[];
+const completedColors=new Set(),completionWaves=new Map(),lastLandings=new Map();
+const WAVE_TRAVEL=400,RIM_DURATION=240;
 let fxFrame=0,confettiFrame=0;
 const clearedLevels=new Set();
 
@@ -222,7 +225,8 @@ function clearEffects(){
   completedColors.clear();
   trayInitialized=false;
   for(let i=TRAY_START;i<TRAY_SIZE;i++)slots[i].removeAttribute('data-reveal');
-  sparkles.length=0;
+  completionWaves.clear();
+  lastLandings.clear();
   if(fxFrame)cancelAnimationFrame(fxFrame);
   fxFrame=0;
   stopConfetti()
@@ -234,13 +238,19 @@ function colorComplete(){
     if(!complete){completedColors.delete(c);continue}
     if(completedColors.has(c)||matches.some(i=>pending.has(key('board',i))))continue;
     completedColors.add(c);
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const now=performance.now();
-      for(let k=0;k<Math.min(24,matches.length);k++){
-        const i=matches[Math.floor(k*matches.length/Math.min(24,matches.length))];
-        sparkles.push({i,start:now+(k%8)*35,end:now+(k%8)*35+450})
+    if(trayInitialized&&!gentleMotion.matches){
+      const origin=lastLandings.get(c)?.i??matches[0];
+      const distances=new Map();
+      let farthest=0;
+      for(const i of matches){
+        const distance=Math.hypot(i%W-origin%W,Math.floor(i/W)-Math.floor(origin/W));
+        distances.set(i,distance);
+        farthest=Math.max(farthest,distance);
       }
-      if(!fxFrame)fxFrame=requestAnimationFrame(tickSparkles)
+      const step=farthest?Math.min(48,WAVE_TRAVEL/farthest):0;
+      const start=performance.now();
+      completionWaves.set(c,{start,step,distances,end:start+farthest*step+RIM_DURATION});
+      if(!fxFrame)fxFrame=requestAnimationFrame(tickCompletionEffects);
     }
   }
   const expanded=capacityForColors(completedColors.size);
@@ -250,7 +260,7 @@ function colorComplete(){
     paintTray();
     if(trayInitialized&&!gentleMotion.matches){
       for(let i=previous;i<expanded;i++){
-        slots[i].style.setProperty('--reveal-delay',((i-previous)%TRAY_STEP)*28+'ms');
+        slots[i].style.setProperty('--reveal-delay',(WAVE_TRAVEL-85+((i-previous)%TRAY_STEP)*28)+'ms');
         slots[i].setAttribute('data-reveal','');
       }
     }
@@ -258,11 +268,11 @@ function colorComplete(){
   trayInitialized=true;
 }
 
-function tickSparkles(now){
+function tickCompletionEffects(now){
   fxFrame=0;
-  for(let i=sparkles.length-1;i>=0;i--)if(now>=sparkles[i].end)sparkles.splice(i,1);
+  for(const [color,effect] of completionWaves)if(now>=effect.end)completionWaves.delete(color);
   draw(ctx);
-  if(sparkles.length||needFinalGlow())fxFrame=requestAnimationFrame(tickSparkles)
+  if(completionWaves.size||needFinalGlow())fxFrame=requestAnimationFrame(tickCompletionEffects)
 }
 
 function powerFootprint(mode,x,y){
@@ -303,19 +313,20 @@ function drawPowerPreview(g){
   g.restore();
 }
 
-function drawSparkles(g){
-  const now=performance.now();
-  for(const p of sparkles){
-    if(now<p.start||now>p.end)continue;
-    const t=(now-p.start)/(p.end-p.start),a=Math.sin(Math.PI*t),x=(p.i%W+.5)*S,y=(Math.floor(p.i/W)+.5)*S,r=2+5*a;
-    g.save();
-    g.globalAlpha=a*.85;
-    g.fillStyle='#fffdf0';
-    g.shadowColor='#fff';
-    g.shadowBlur=5;
-    poly(g,[[x,y-r],[x+1.2,y-1.2],[x+r,y],[x+1.2,y+1.2],[x,y+r],[x-1.2,y+1.2],[x-r,y],[x-1.2,y-1.2]],'#fffdf0');
-    g.restore()
-  }
+function drawCompletionRim(g,i,x,y,effect,now){
+  const t=(now-effect.start-effect.distances.get(i)*effect.step)/RIM_DURATION;
+  if(!(t>0&&t<1))return;
+  const low=1.5,high=S-low,cut=S*.23;
+  g.save();
+  g.translate(x,y);
+  g.globalAlpha=Math.sin(Math.PI*t);
+  g.beginPath();
+  g.moveTo(cut,low);g.lineTo(S-cut,low);g.lineTo(high,cut);g.lineTo(high,S-cut);
+  g.lineTo(S-cut,high);g.lineTo(cut,high);g.lineTo(low,S-cut);g.lineTo(low,cut);
+  g.closePath();
+  g.strokeStyle='#77458b';g.lineWidth=2.8;g.stroke();
+  g.strokeStyle='#fff8ea';g.lineWidth=1.6;g.stroke();
+  g.restore();
 }
 const FINAL_GLOW_AT=8;
 // Start the near-finish pulse from completely invisible (opacity 0).
@@ -449,7 +460,7 @@ function render(){
   $('autoStart').disabled=done||!!powerMode;
   updateItemButtons();
   checkpoint();
-  if(needFinalGlow()&&!fxFrame)fxFrame=requestAnimationFrame(tickSparkles);
+  if(needFinalGlow()&&!fxFrame)fxFrame=requestAnimationFrame(tickCompletionEffects);
   checkWin()
 }
 // The logical board is updated immediately; each moving stone has its own visual timeline.
@@ -611,7 +622,11 @@ function tickFlights(now){
       const j=r.jobs.shift();
       if(j.kind==='flight'){
         pop();
-        if(j.to.source==='board'&&j.to.correct){landingGlints.set(j.to.i,now);refreshFeedback()}
+        if(j.to.source==='board'&&j.to.correct){
+          if(j.end>=(lastLandings.get(r.color)?.end??-Infinity))lastLandings.set(r.color,{i:j.to.i,end:j.end});
+          landingGlints.set(j.to.i,now);
+          refreshFeedback();
+        }
       }
     }
     if(!r.jobs.length){pending.delete(id);changed=true;continue}
