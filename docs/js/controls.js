@@ -112,6 +112,7 @@ function setPowerHover(clientX,clientY){
   // For line/area, allow taps just outside the puzzle's grid if the
   // effect footprint still intersects the grid itself.
   const allowed=chooseMode==='area'?2:chooseMode==='line'?1:0;
+  if(hoverPoint?.x===q.x&&hoverPoint.y===q.y)return;
   hoverPoint=q.x>=-allowed&&q.x<W+allowed&&q.y>=-allowed&&q.y<H+allowed?q:null;
   hoverCell=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
   requestPaint();
@@ -153,15 +154,39 @@ view.addEventListener('pointermove',e=>{
   }
 });
 
+// Correct small edge misses only onto legal destinations. Never redirect a tap
+// on a stone or an item, or infer a color for a multi-color selection.
+function touchCell(i,x,y){
+  if(chooseMode||!sel||sel.multi||!target[i]||board[i]||target[i]===sel.color)return i;
+  const rect=cv.getBoundingClientRect(),w=rect.width/W,h=rect.height/H;
+  if(Math.min(w,h)>=32)return i;
+  let best=i,limit=Math.min(5,w*.32,h*.32);
+  for(const j of neighbors(i)){
+    if(board[j]||target[j]!==sel.color)continue;
+    const dx=Math.max(0,Math.abs(x-rect.left-(j%W+.5)*w)-w/2);
+    const dy=Math.max(0,Math.abs(y-rect.top-(Math.floor(j/W)+.5)*h)-h/2);
+    const distance=Math.hypot(dx,dy);
+    if(distance<limit){best=j;limit=distance}
+  }
+  return best;
+}
+
 function endPointer(e,cancel=false){
   if(!pointers.has(e.pointerId))return;
-  const tap=!cancel&&!gesture&&pointers.size===1&&drag?.button===0;
+  const touch=e.pointerType==='touch';
+  const tap=!cancel&&!gesture&&pointers.size===1&&drag?.button===0&&
+    Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=(touch?10:5);
   pointers.delete(e.pointerId);
   if(tap){
-    const q=positionToCell(e.clientX,e.clientY),v=view.getBoundingClientRect();
+    // Use contact position for touch taps to avoid jumping cells as the finger lifts.
+    const q=touch?positionToCell(drag.x,drag.y):positionToCell(e.clientX,e.clientY);
+    const v=view.getBoundingClientRect();
     if(e.clientX>=v.left&&e.clientX<v.right&&e.clientY>=v.top&&e.clientY<v.bottom){
       if(['line','area'].includes(chooseMode))chooseTargetPoint(q.x,q.y);
-      else if(q.x>=0&&q.x<W&&q.y>=0&&q.y<H)clickBoard(idx(q.x,q.y));
+      else if(q.x>=0&&q.x<W&&q.y>=0&&q.y<H){
+        const i=idx(q.x,q.y);
+        clickBoard(touch?touchCell(i,drag.x,drag.y):i);
+      }
     }
   }
   if(pointers.size===1){

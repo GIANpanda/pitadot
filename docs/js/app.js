@@ -144,14 +144,7 @@ function updateStart(){
 function playStage(i,replay=false){
   sessionActive=false;
   replaying=replay;
-  configure(i);
-  const snap=replay?null:progress.current;
-  if(snap?.key===stageKeys[i]&&Array.isArray(snap.board)&&snap.board.length===n&&Array.isArray(snap.tray)&&snap.tray.length===TRAY_SIZE){
-    board=snap.board.slice();
-    tray=snap.tray.slice();
-    if(integrity().ok)moves=Number.isSafeInteger(snap.moves)?snap.moves:0;
-    else {board=initial.slice();tray=Array(TRAY_SIZE).fill(null)}
-  }
+  configure(i,false,replay?null:progress.current);
   sessionActive=true;
   $('splash').hidden=true;
   render();
@@ -169,40 +162,87 @@ function albumArt(i){
   return canvas;
 }
 
-function showGalleryGrid(){
-  albumIndex=null;
-  $('albumTitle').textContent=tr('作品帳','Album');
-  $('albumBack').textContent=tr('閉じる','Close');
-  $('albumGrid').hidden=false;
-  $('albumDetail').hidden=true;
+const ALBUM_PAGE_SIZE=12;
+let albumPage=0,albumOrder=[];
+function albumDetail(i){
+  const at=albumOrder.indexOf(i);
+  if(at===-1)return;
+  albumIndex=i;
+  albumPage=Math.floor(i/ALBUM_PAGE_SIZE);
+  $('albumTitle').textContent=stageName(i);
+  $('albumBack').textContent=tr('一覧へ','Back');
+  $('artFrame').replaceChildren(albumArt(i));
+  $('artSize').textContent=LEVELS[i].w+' × '+LEVELS[i].h+' px';
+  $('artPrev').disabled=at===0;
+  $('artNext').disabled=at===albumOrder.length-1;
+  $('albumSummary').hidden=$('albumPages').hidden=$('albumGrid').hidden=true;
+  $('albumDetail').hidden=false;
+  $('album').scrollTop=0;
 }
 
-function openAlbum(){
-  const grid=$('albumGrid');
+function showGalleryGrid(page=albumPage){
+  const grid=$('albumGrid'),total=stageKeys.length,pages=Math.ceil(total/ALBUM_PAGE_SIZE);
+  albumIndex=null;
+  albumPage=Math.min(pages-1,Math.max(0,page));
+  $('albumTitle').textContent=tr('作品帳','Album');
+  $('albumBack').textContent=tr('閉じる','Close');
+  $('albumSummary').hidden=grid.hidden=false;
+  $('albumDetail').hidden=true;
+  $('albumCount').textContent=tr('完成 ','Completed ')+albumOrder.length+' / '+total;
+  $('albumHint').textContent=albumOrder.length?tr('作品をタップして拡大','Tap to view'):tr('クリアすると絵が開きます','Clear a stage to reveal it');
+  $('albumMeter').max=total;
+  $('albumMeter').value=albumOrder.length;
+  $('albumPages').hidden=pages<=1;
+  $('pageNumber').textContent=(albumPage+1)+' / '+pages;
+  $('pagePrev').disabled=albumPage===0;
+  $('pageNext').disabled=albumPage===pages-1;
+  const next=nextCampaignStage();
   grid.replaceChildren();
-  showGalleryGrid();
-  stageKeys.forEach((key,i)=>{
+  const start=albumPage*ALBUM_PAGE_SIZE;
+  for(let i=start;i<Math.min(start+ALBUM_PAGE_SIZE,total);i++){
     const card=document.createElement('button'),thumb=document.createElement('span');
-    card.className='art-card';
+    const cleared=clearedLevels.has(i),current=i===next&&!cleared;
+    card.className='art-card'+(current?' current':'');
     thumb.className='art-thumb';
-    card.disabled=!clearedLevels.has(i);
-    if(!card.disabled)thumb.append(albumArt(i));
+    card.disabled=!cleared&&!current;
+    if(cleared)thumb.append(albumArt(i));
+    else if(current)thumb.textContent=progress.current?tr('つづきから','Resume'):tr('遊ぶ','Play');
+    else {
+      thumb.classList.add('locked');
+      card.setAttribute('aria-label',stageName(i)+tr(' 未開放',' Locked'));
+    }
     card.append(thumb,stageName(i));
     grid.append(card);
     card.onclick=()=>{
-      albumIndex=i;
-      $('albumTitle').textContent=stageName(i);
-      $('albumBack').textContent=tr('一覧へ','Back');
-      $('artFrame').replaceChildren(albumArt(i));
-      grid.hidden=true;
-      $('albumDetail').hidden=false;
+      if(cleared)albumDetail(i);
+      else if(current){$('album').close();playStage(i)}
     };
-  });
+  }
+  $('album').scrollTop=0;
+}
+
+function openAlbum(focus=null){
+  albumOrder=[...clearedLevels].sort((a,b)=>a-b);
+  for(const prefix of ['art','page']){
+    $(prefix+'Prev').setAttribute('aria-label',tr('前へ','Previous'));
+    $(prefix+'Next').setAttribute('aria-label',tr('次へ','Next'));
+  }
+  const start=focus??Math.max(0,nextCampaignStage());
+  showGalleryGrid(Math.floor(start/ALBUM_PAGE_SIZE));
+  if(focus!==null)albumDetail(focus);
   $('album').showModal();
 }
-$('startAlbum').onclick=openAlbum;
-$('winAlbum').onclick=()=>{showStart();openAlbum()};
+$('artPrev').onclick=()=>albumDetail(albumOrder[albumOrder.indexOf(albumIndex)-1]);
+$('artNext').onclick=()=>albumDetail(albumOrder[albumOrder.indexOf(albumIndex)+1]);
+$('pagePrev').onclick=()=>showGalleryGrid(albumPage-1);
+$('pageNext').onclick=()=>showGalleryGrid(albumPage+1);
+$('startAlbum').onclick=()=>openAlbum();
+$('winAlbum').onclick=()=>{showStart();openAlbum(level)};
 $('albumBack').onclick=()=>{if(albumIndex===null)$('album').close();else showGalleryGrid()};
+$('album').onclose=()=>{
+  $('albumGrid').replaceChildren();
+  $('artFrame').replaceChildren();
+};
 $('replay').onclick=()=>{
   if(albumIndex===null||!clearedLevels.has(albumIndex))return;
   $('album').close();

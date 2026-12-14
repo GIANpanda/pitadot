@@ -6,15 +6,15 @@
 <link id="brandIcon" rel="icon" href="./assets/icon.png">
 <meta name="theme-color" content="#36105e">
 <title>ぴたどっと v1.0</title>
-<link rel="stylesheet" href="./css/game.css">
+<link rel="stylesheet" href="./css/game.css?v=hd1">
 <!-- Classic scripts share state. Keep defer and the order below. -->
 <script defer src="./js/stages.js"></script>
-<script defer src="./js/board.js"></script>
-<script defer src="./js/render.js"></script>
-<script defer src="./js/controls.js"></script>
+<script defer src="./js/board.js?v=hd1"></script>
+<script defer src="./js/render.js?v=hd1"></script>
+<script defer src="./js/controls.js?v=hd1"></script>
 <script defer src="./js/auto.js"></script>
 <script defer src="./js/items.js"></script>
-<script defer src="./js/app.js"></script>
+<script defer src="./js/app.js?v=hd1"></script>
 </head>
 <body>
 <div class="splash-screen" id="splash" role="dialog" aria-modal="true" aria-label="ゲームスタート">
@@ -74,15 +74,29 @@
 </button>
 </div>
 </div>
-<dialog id="album">
+<dialog id="album" aria-labelledby="albumTitle">
 <div class="album-head">
 <h2 id="albumTitle">作品帳</h2>
 <button id="albumBack" class="album-button">閉じる</button>
 </div>
+<section id="albumSummary">
+<div><strong id="albumCount"></strong><span id="albumHint"></span></div>
+<progress id="albumMeter" aria-labelledby="albumCount"></progress>
+</section>
 <div id="albumGrid">
 </div>
+<nav id="albumPages" class="album-nav" hidden>
+<button id="pagePrev" class="album-button">‹</button>
+<span id="pageNumber"></span>
+<button id="pageNext" class="album-button">›</button>
+</nav>
 <div id="albumDetail" hidden>
 <div id="artFrame">
+</div>
+<div class="album-nav">
+<button id="artPrev" class="album-button">‹</button>
+<span id="artSize"></span>
+<button id="artNext" class="album-button">›</button>
 </div>
 <button id="replay" class="album-button">もう一度遊ぶ</button>
 </div>

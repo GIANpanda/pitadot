@@ -32,7 +32,7 @@ class SiteTest(unittest.TestCase):
         for path in assets.paths:
             self.assertTrue(path and (WEB / urlsplit(path).path).is_file(), path)
         self.assertTrue(all("defer" in s and "async" not in s for s in assets.scripts))
-        self.assertEqual(Path(assets.scripts[-1]["src"]).name, "app.js")
+        self.assertEqual(Path(urlsplit(assets.scripts[-1]["src"]).path).name, "app.js")
         self.assertTrue((WEB / "js/preview.js").is_file())
 
     def test_stage_files(self):

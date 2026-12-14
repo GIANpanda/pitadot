@@ -8,13 +8,13 @@ function poly(g,pts,fill){
   g.fill()
 }
 
-function gem(g,x,y,c,correct,selected){
+function gem(g,x,y,c,correct,selected,ink=C[c],density=1){
   const z=correct?S-2.5:S-5,k=z*.22,a=x+(S-z)/2,b=y+(S-z)/2-(selected?2:0);
   g.save();
   g.translate(a,b);
   const pts=[[k,0],[z-k,0],[z,k],[z,z-k],[z-k,z],[k,z],[0,z-k],[0,k]];
-  if(!correct){g.shadowColor='#17203980';g.shadowBlur=1.5;g.shadowOffsetY=1.2}
-  poly(g,pts,C[c]);
+  if(!correct){g.shadowColor='#17203980';g.shadowBlur=1.5*density;g.shadowOffsetY=1.2*density}
+  poly(g,pts,ink);
   g.shadowBlur=0;
   g.shadowOffsetY=0;
   const grad=g.createLinearGradient(0,0,z,z);
@@ -95,9 +95,10 @@ function drawGlints(g){
 
 function prepareBoardSurface(){
   const width=view.clientWidth,height=view.clientHeight;
-  const density=Math.min(window.devicePixelRatio||1,3);
+  const density=Math.min(window.devicePixelRatio||1,4,Math.sqrt(6000000/Math.max(1,width*height)));
   const w=Math.max(1,Math.round(width*density)),h=Math.max(1,Math.round(height*density));
   if(detailCanvas.width!==w||detailCanvas.height!==h){detailCanvas.width=w;detailCanvas.height=h}
+  boardScale=density*baseW*zoom/(W*S);
   const g=detailContext;
   g.setTransform(1,0,0,1,0,0);
   g.clearRect(0,0,w,h);
@@ -105,28 +106,44 @@ function prepareBoardSurface(){
   return g;
 }
 
-function drawBoardGem(g,x,y,color,correct,selected){
-  if(g===detailContext && zoom>1.05){gem(g,x,y,color,correct,selected);return}
-  const cacheKey=C[color]+'|'+Number(correct)+'|'+Number(!!selected);
+let boardScale=1;
+// Cache only a bounded number of resolution-specific sprites; draw extreme zoom directly.
+function drawBoardGem(g,x,y,color,correct,selected,scale=boardScale,ink=C[color]){
+  if(scale>8){gem(g,x,y,color,correct,selected,ink,scale);return}
+  const density=scale<=1?1:scale<=2?2:scale<=4?4:8;
+  const cacheKey=ink+'|'+density+'|'+Number(correct)+'|'+Number(!!selected);
   let sprite=boardGemCache.get(cacheKey);
   if(!sprite){
     sprite=document.createElement('canvas');
-    sprite.width=sprite.height=S+8;
-    gem(sprite.getContext('2d'),4,4,color,correct,selected);
+    sprite.width=sprite.height=(S+8)*density;
+    const brush=sprite.getContext('2d');
+    brush.scale(density,density);
+    gem(brush,4,4,color,correct,selected,ink,density);
+    if(boardGemCache.size>=96)boardGemCache.delete(boardGemCache.keys().next().value);
     boardGemCache.set(cacheKey,sprite);
   }
-  g.drawImage(sprite,x-4,y-4);
+  g.drawImage(sprite,x-4,y-4,S+8,S+8);
 }
 
 function draw(g,preview=false){
-  if(g===ctx)g=prepareBoardSurface();else g.clearRect(0,0,W*S,H*S);
+  if(g===ctx)g=prepareBoardSurface();
+  const palette=preview?originalColors:C;
+  const scale=preview?tv.width/(W*S):boardScale;
+  if(preview){
+    g.setTransform(scale,0,0,scale,0,0);
+    g.clearRect(0,0,W*S,H*S);
+  }
   const cellWidth=baseW*zoom/W, cellHeight=baseH*zoom/H;
   const left=-panX/cellWidth-1,top=-panY/cellHeight-1,right=(view.clientWidth-panX)/cellWidth+1,bottom=(view.clientHeight-panY)/cellHeight+1;
+  // Cells are sorted by row. Skip offscreen rows entirely at higher zoom.
+  const firstRow=preview?0:Math.max(0,Math.ceil(top));
+  const lastRow=preview?H-1:Math.min(H-1,Math.floor(bottom));
   const selected=!preview&&sel?.source==='board'?new Set(sel.ids):null;
-  for(const i of cells){
-    if(!preview&&(i%W<left||i%W>right||Math.floor(i/W)<top||Math.floor(i/W)>bottom))continue;
+  for(let k=rowStart[firstRow]??cells.length;k<(rowStart[lastRow+1]??0);k++){
+    const i=cells[k];
+    if(!preview&&(i%W<left||i%W>right))continue;
     let x=i%W*S,y=Math.floor(i/W)*S,t=target[i],c=preview?t:board[i];
-    g.fillStyle=C[t];
+    g.fillStyle=palette[t];
     g.fillRect(x+.5,y+.5,S-1,S-1);
     g.fillStyle='#17243922';
     g.fillRect(x+1,y+1,S-2,S-2);
@@ -134,9 +151,9 @@ function draw(g,preview=false){
     g.lineWidth=.7;
     g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);
     if(c&&(preview||!pending.has(key('board',i)))){
-      drawBoardGem(g,x,y,c,c===t,selected?.has(i)&&selectionVisible(i))
+      drawBoardGem(g,x,y,c,c===t,selected?.has(i)&&selectionVisible(i),scale,palette[c])
     }else{
-      g.fillStyle=C[t];
+      g.fillStyle=palette[t];
       g.fillRect(x+3,y+3,S-6,S-6);
       g.strokeStyle='#ffffff88';
       g.lineWidth=1;
@@ -387,6 +404,9 @@ function checkWin(){
     $('wininfo').textContent='stage'+String(level+1).padStart(2,'0');
     $('wininfo').hidden=true;
     $('next').hidden=replaying||level===LEVELS.length-1;
+    const factor=Math.min(6,Math.max(1,Math.ceil(1024/(S*Math.max(W,H)))));
+    tv.width=W*S*factor;
+    tv.height=H*S*factor;
     draw(tc,true);
     $('modal').querySelector('.panel').classList.add('win');
     $('modal').classList.add('show');
@@ -413,9 +433,9 @@ function render(){
 // The logical board is updated immediately; each moving stone has its own visual timeline.
 // Queued stones stay visible at their departure position until their individual start time.
 
-function position(source,i,correct=false){
+function position(source,i,correct=false,rect=null){
   if(source==='board'){
-    const r=cv.getBoundingClientRect(),w=r.width/W,h=r.height/H;
+    const r=rect||cv.getBoundingClientRect(),w=r.width/W,h=r.height/H;
     return {x:r.left+(i%W+.5)*w,y:r.top+(Math.floor(i/W)+.5)*h,size:Math.min(w,h)*(correct?13.5/16:11/16)}
   }
   const r=slots[i].getBoundingClientRect();
@@ -490,7 +510,9 @@ function pop(){
 }
 
 function clearMotion(){
-  const d=Math.min(2,window.devicePixelRatio||1),width=motion.clientWidth,height=motion.clientHeight,w=Math.round(width*d),h=Math.round(height*d);
+  const width=motion.clientWidth,height=motion.clientHeight;
+  const d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(4000000/Math.max(1,width*height)));
+  const w=Math.round(width*d),h=Math.round(height*d);
   if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}
   mc.setTransform(d,0,0,d,0,0);
   mc.clearRect(0,0,width,height)
@@ -502,13 +524,13 @@ function cancelFlights(){
   pending.clear();
   if(flightFrame)cancelAnimationFrame(flightFrame);
   flightFrame=0;
-  clearMotion();
+  motion.width=motion.height=1;
   winWaiting=false
 }
 
 function loc(source,i,color){return {source,i,correct:source==='board'&&target[i]===color}}
 
-function pos(l){return position(l.source,l.i,l.correct)}
+
 
 function take(source,i,color){
   const k=key(source,i),r=pending.get(k);
@@ -530,7 +552,7 @@ function movingGem(p,color,correct){
   mc.save();
   mc.translate(p.x-S*scale/2,p.y-S*scale/2);
   mc.scale(scale,scale);
-  gem(mc,0,0,color,correct,false);
+  drawBoardGem(mc,0,0,color,correct,false,scale*Math.min(2,window.devicePixelRatio||1));
   mc.restore()
 }
 const gentleMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -553,6 +575,8 @@ function tickFlights(now){
   flightFrame=0;
   clearMotion();
   let changed=false;
+  const boardRect=cv.getBoundingClientRect(),clip=view.getBoundingClientRect();
+  const pos=l=>position(l.source,l.i,l.correct,boardRect);
   for(const [id,r] of pending){
     while(r.jobs.length&&now>=r.jobs[0].end){
       const j=r.jobs.shift();
@@ -562,10 +586,10 @@ function tickFlights(now){
       }
     }
     if(!r.jobs.length){pending.delete(id);changed=true;continue}
-    const j=r.jobs[0],a=pos(j.from),b=pos(j.to),t=Math.max(0,Math.min(1,(now-j.start)/(j.end-j.start))),u=t*t*(3-2*t);
+    const j=r.jobs[0],a=pos(j.from),b=now<=j.start?a:pos(j.to),t=Math.max(0,Math.min(1,(now-j.start)/(j.end-j.start))),u=t*t*(3-2*t);
     mc.save();
     if(t===0&&j.from.source==='board'){
-      const v=$('boardview').getBoundingClientRect();
+      const v=clip;
       mc.beginPath();
       mc.rect(v.left,v.top,v.width,v.height);
       mc.clip()

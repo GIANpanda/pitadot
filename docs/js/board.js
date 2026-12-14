@@ -2,10 +2,38 @@
 let level=0,W=24,H=26,n=W*H,art=[],target=[],cells=[],initial=[],board=[],tray=[],sel=null,moves=0,done=false;
 const idx=(x,y)=>y*W+x;
 const cellsByColor=new Map();
+const rowStart=[];
 const cv=document.querySelector('#board'),tv=document.querySelector('#target'),ctx=cv.getContext('2d'),tc=tv.getContext('2d');
 const $=id=>document.getElementById(id);
 
-function configure(k){
+// Separate nearby colors only in the play palette. Keep stage data and save keys intact.
+let originalColors={};
+function playPalette(source,keys){
+  const output={...source};
+  const rgb=keys.map(key=>source[key].slice(1).match(/../g).map(v=>parseInt(v,16)));
+  const adjusted=rgb.map(v=>v.slice());
+  // Push close pairs apart along their own color axis. Limit the drift per channel.
+  for(let pass=0;pass<6;pass++){
+    for(let i=0;i<rgb.length;i++)for(let j=0;j<i;j++){
+      const delta=adjusted[i].map((v,k)=>v-adjusted[j][k]);
+      const distance=Math.hypot(...delta);
+      if(!distance||distance>=74)continue;
+      for(let k=0;k<3;k++){
+        const shift=delta[k]*(74-distance)/(2*distance);
+        for(const id of [i,j]){
+          const base=rgb[id][k],next=adjusted[id][k]+(id===i?shift:-shift);
+          adjusted[id][k]=Math.max(0,base-28,Math.min(255,base+28,next));
+        }
+      }
+    }
+  }
+  keys.forEach((key,i)=>{
+    output[key]='#'+adjusted[i].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  });
+  return output;
+}
+
+function configure(k,redraw=true,snap=null){
   if(!Number.isInteger(k)||k<0||k>=LEVELS.length)throw new Error("Invalid stage index");
   closePalette();
   stopAuto();
@@ -15,18 +43,28 @@ function configure(k){
   ({w:W,h:H}=LEVELS[k]);
   n=W*H;
   for(const key of Object.keys(C))delete C[key];
-  Object.assign(C,BASE_COLORS,LEVELS[k].palette||{});
+  originalColors={...BASE_COLORS,...LEVELS[k].palette};
+  Object.assign(C,originalColors);
   buildArt(k);
   target=art.slice();
   cells=target.map((c,i)=>c?i:-1).filter(i=>i>=0);
+  let cursor=0;
+  rowStart.length=H+1;
+  for(let y=0;y<=H;y++){
+    while(cursor<cells.length&&cells[cursor]<y*W)cursor++;
+    rowStart[y]=cursor;
+  }
   cellsByColor.clear();
   for(const i of cells){
     const color=target[i];
     if(!cellsByColor.has(color))cellsByColor.set(color,[]);
     cellsByColor.get(color).push(i);
   }
-  for(const a of [cv,tv]){a.width=W*S;a.height=H*S}
-  initial=groupedScramble();
+  Object.assign(C,playPalette(originalColors,[...cellsByColor.keys()]));
+  // cv is a transparent hit area. Only allocate the result surface on completion.
+  cv.width=cv.height=1;
+  tv.width=tv.height=1;
+  initial=null;
   $('level').textContent='stage'+String(k+1).padStart(2,'0');
   $('foot').textContent=W+'×'+H+' マス';
   $('boardview').style.aspectRatio=W+'/'+H;
@@ -35,7 +73,7 @@ function configure(k){
   $('boardview').style.maxWidth=k===0?'380px':k===1?'430px':'490px';
   $('training').textContent=k===0?'石をタップ → トレーへ移動 → 同じ色の空きマスへ配置':'';
   resetZoom();
-  fresh();
+  fresh(redraw,snap);
 }
 
 function setMsg(t){$('msg').textContent=t}
@@ -98,21 +136,33 @@ function groupedScramble(){
   return best;
 }
 
-function fresh(){
+function fresh(redraw=true,snap=null){
   closePalette();
   stopAuto();
   stopPower(true);
   resetStocks();
   cancelFlights();
   clearEffects();
-  board=initial.slice();
-  tray=Array(TRAY_SIZE).fill(null);
   sel=null;
   moves=0;
+  let restored=false;
+  if(snap&&snap.key===stageKeys[level]&&Array.isArray(snap.board)&&snap.board.length===n&&
+     Array.isArray(snap.tray)&&snap.tray.length===TRAY_SIZE){
+    board=snap.board.slice();
+    tray=snap.tray.slice();
+    restored=integrity().ok;
+    if(restored&&Number.isSafeInteger(snap.moves))moves=snap.moves;
+  }
+  if(!restored){
+    // Resumed games only need a new scramble if the player requests a reset.
+    initial??=groupedScramble();
+    board=initial.slice();
+    tray=Array(TRAY_SIZE).fill(null);
+  }
   done=false;
   hideModal();
   setMsg('');
-  render()
+  if(redraw)render()
 }
 
 function neighbors(i){
