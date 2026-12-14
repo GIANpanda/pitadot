@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ぴたどっと｜トレーのデザイン比較</title>
-<link rel="stylesheet" href="./css/game.css?v=tray60b">
+<link rel="stylesheet" href="./css/game.css?v=frost1">
 <style>
 html,body{position:static;height:auto;min-height:100dvh;overflow:auto!important;overscroll-behavior:auto!important}
 body{display:block;background:#f3f2fa;color:#3b285a}
@@ -25,13 +25,23 @@ article,.choose{border-radius:20px;background:white;padding:14px;box-shadow:0 4p
 output{font-weight:bold;font-size:14px}
 article .tray{width:100%!important;pointer-events:none}
 .dark article .tray{background:#422458;border-color:#734793}
-article:not(:first-child) .slot.locked::before,article:not(:first-child) .slot.locked::after{display:none}
+#dots .slot.locked::before,#dots .slot.locked::after{display:none}
 #dots .slot.locked{background:var(--cover);border:1px dashed var(--rim)}
 #dots .slot.locked::after{display:block;content:"";position:absolute;inset:40%;width:auto;height:auto;aspect-ratio:auto;mask:none;-webkit-mask:none;background:var(--dot);border-radius:50%;box-shadow:none;transform:none}
-#frost .slot.locked{background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);border:1px solid var(--rim);box-shadow:inset 0 -2px var(--rim)}
-#frost .slot.locked:nth-child(6n+39)::after{display:block;z-index:2;width:84%;background:var(--lock)}
-#frost .slot.locked:nth-child(6n+39)::before{display:block;position:absolute;content:"";left:calc(100% + 1px);top:50%;transform:translate(-50%,-50%);width:115%;height:100%;border-radius:12px;background:var(--cover);z-index:1}
+
+
+
 @media(max-width:520px){.choose{padding:10px}.choose button{padding:0 8px}article{padding:12px}}
+.motion-demo{margin-top:16px}
+.motion-demo header{margin:0 0 12px;flex-wrap:wrap}
+.motion-demo h2{margin:0}
+.runs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.runs strong{font-size:13px}
+.path{height:90px;position:relative;margin-top:8px;background:#8a63c01a;border-radius:14px}
+.path i{position:absolute;width:20px;height:20px;border-radius:5px;border:1px solid #a284bb77}
+.path .stone{background:linear-gradient(140deg,#ffaddb,#f550a0 46%,#be2979);border:1px solid #e463ab;box-shadow:inset 1px 2px #fff7,inset -2px -2px #9c236666}
+.path .stone:nth-child(2n){filter:hue-rotate(-38deg)}
+#run{color:white;background:#8139b8}
 </style>
 </head>
 <body>
@@ -41,8 +51,16 @@ article:not(:first-child) .slot.locked::before,article:not(:first-child) .slot.l
 <section>
 <article><h2><b>A</b>6枠をまとめるカバー</h2><div class="tray"></div><p>鍵ひとつで6枠。1色完成するとカバーがひとつ外れます。</p></article>
 <article id="dots"><h2><b>B</b>点線と小さなドット</h2><div class="tray"></div><p>枠ごとに点線を置き、使えるマスのくぼみを引き立てます。</p></article>
-<article id="frost"><h2><b>C</b>すりガラスのタイル</h2><div class="tray"></div><p>6枚のタイルの中央に鍵を置き、開く枠の数とまとまりを示します。</p></article>
+<article id="frost"><h2><b>C</b>すりガラスのタイル</h2><div class="tray frost"></div><p>6枚のタイルの中央に鍵を置き、開く枠の数とまとまりを示します。</p></article>
 </section>
+<article class="motion-demo">
+<header><h2>3 × 3 の石の飛び方</h2><button id="run">同時に再生</button></header>
+<div class="runs">
+<div><strong>変更前 · 235 ms</strong><div class="path"></div></div>
+<div><strong>調整後 · 200 ms</strong><div class="path"></div></div>
+</div>
+<p>どちらも32ms間隔で出発します。調整後は空中で少しだけ膨らみます。</p>
+</article>
 </main>
 <script>
 const steps=document.getElementById('steps');
@@ -81,7 +99,11 @@ function update(n){
       const wasLocked=slot.disabled;
       slot.disabled=i>=size;
       slot.classList.toggle('locked',slot.disabled);
-      if(wasLocked&&!slot.disabled&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(slot.disabled)slot.removeAttribute('data-reveal');
+      if(wasLocked&&!slot.disabled&&tray.classList.contains('frost')){
+        slot.style.setProperty('--reveal-delay',(i%6)*28+'ms');
+        slot.setAttribute('data-reveal','');
+      }else if(wasLocked&&!slot.disabled&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         slot.animate?.([{transform:'scale(.78)',opacity:.35},{transform:'scale(1)',opacity:1}],
           {duration:180,delay:12*(i%6),easing:'ease-out'});
       }
@@ -89,6 +111,30 @@ function update(n){
   }
 }
 update(0);
+const paths=[...document.querySelectorAll('.path')];
+for(const path of paths){
+  for(const type of ['hole','stone'])for(let i=0;i<9;i++){
+    const tile=document.createElement('i');
+    tile.className=type;
+    tile.style.top=(12+Math.floor(i/3)*23)+'px';
+    tile.style.left=type==='hole'?'calc(100% - '+(78-i%3*23)+'px)':(12+i%3*23)+'px';
+    path.append(tile);
+  }
+}
+document.getElementById('run').onclick=()=>{
+  paths.forEach((path,index)=>{
+    const distance=path.clientWidth-90;
+    path.querySelectorAll('.stone').forEach((stone,i)=>{
+      stone.getAnimations().forEach(a=>a.cancel());
+      const frames=Array.from({length:31},(_,k)=>{
+        const t=k/30,u=t*t*(3-2*t);
+        const scale=index?1+.06*4*t*(1-t):1;
+        return {transform:'translateX('+(distance*u)+'px) scale('+scale+')'};
+      });
+      stone.animate(frames,{duration:index?200:235,delay:i*32,fill:'both'});
+    });
+  });
+};
 </script>
 </body>
 </html>

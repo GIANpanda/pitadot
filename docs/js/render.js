@@ -208,6 +208,7 @@ let paintFrame=0;
 function requestPaint(){
   if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;paint();checkWin()})
 }
+let trayInitialized=false;
 const completedColors=new Set(),sparkles=[];
 let fxFrame=0,confettiFrame=0;
 const clearedLevels=new Set();
@@ -219,6 +220,8 @@ function clearEffects(){
   feedbackFrame=0;
   finalGlowSince=null;
   completedColors.clear();
+  trayInitialized=false;
+  for(let i=TRAY_START;i<TRAY_SIZE;i++)slots[i].removeAttribute('data-reveal');
   sparkles.length=0;
   if(fxFrame)cancelAnimationFrame(fxFrame);
   fxFrame=0;
@@ -245,13 +248,14 @@ function colorComplete(){
     const previous=trayCapacity;
     trayCapacity=expanded;
     paintTray();
-    if(!gentleMotion.matches){
+    if(trayInitialized&&!gentleMotion.matches){
       for(let i=previous;i<expanded;i++){
-        slots[i].animate?.([{transform:'scale(.78)',opacity:.35},{transform:'scale(1)',opacity:1}],
-          {duration:180,delay:12*((i-previous)%TRAY_STEP),easing:'ease-out'});
+        slots[i].style.setProperty('--reveal-delay',((i-previous)%TRAY_STEP)*28+'ms');
+        slots[i].setAttribute('data-reveal','');
       }
     }
   }
+  trayInitialized=true;
 }
 
 function tickSparkles(now){
@@ -491,7 +495,14 @@ function accountMove(stone,dest,i,kind){
   if(stone.displaced)activeMotionAudit.displaced++;
   activeMotionAudit.events.push({color:stone.color,from:stone.from.source+':'+stone.from.i,to:dest+':'+i,kind,displaced:!!stone.displaced})
 }
-let STEP_MS=32,FLIGHT_MS=235,SLIDE_MS=180;
+// Keep the stagger distinct as individual stones travel faster.
+let STEP_MS,FLIGHT_MS,SLIDE_MS;
+function setMotionSpeed(rate=1){
+  STEP_MS=32/rate;
+  FLIGHT_MS=200/rate;
+  SLIDE_MS=180/rate;
+}
+setMotionSpeed();
 let winWaiting=false,soundEnabled=true,audio=null,flightFrame=0;
 const motion=document.createElement('canvas');
 motion.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none;z-index:7';
@@ -612,7 +623,8 @@ function tickFlights(now){
       mc.rect(v.left,v.top,v.width,v.height);
       mc.clip()
     }
-    movingGem({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,size:a.size+(b.size-a.size)*u},r.color,t<1?j.from.correct:j.to.correct);
+    const lift=j.kind==='flight'&&!gentleMotion.matches?1+.06*4*t*(1-t):1;
+    movingGem({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,size:(a.size+(b.size-a.size)*u)*lift},r.color,t<1?j.from.correct:j.to.correct);
     mc.restore()
   }
   if(changed){paint();checkWin()}

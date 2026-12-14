@@ -531,6 +531,7 @@ html.dark .art-card:disabled{color:#c9aeda}
 #startGear,#gameGear{touch-action:manipulation}
 #devNotice{position:fixed;top:max(68px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:#312044;color:white;font:600 14px system-ui;padding:12px 18px;border-radius:20px;white-space:nowrap}
 
+.tray{--tray-padlock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' d='M7 11V8a5 5 0 0 1 10 0v3'/%3E%3Cpath fill-rule='evenodd' d='M6 10h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zm5 7v2h2v-2a2 2 0 1 0-2 0'/%3E%3C/svg%3E");}
 /* The four covers sit over real grid cells so unlocking never moves the board. */
 .tray{--cover:#ded6ee;--rim:#c5b7de;--lock:#8469ac;--line:#ffffff9c;--dot:#b8a6d1}
 html.dark .tray{--cover:#382648;--rim:#62477d;--lock:#d5b5f6;--line:#ffffff23;--dot:#87649d}
@@ -543,10 +544,47 @@ html.dark .tray{--cover:#382648;--rim:#62477d;--lock:#d5b5f6;--line:#ffffff23;--
 .tray .slot.locked:nth-child(6n+39)::after{
   content:"";position:absolute;top:50%;left:calc(100% + 1px);transform:translate(-50%,-50%);
   width:min(72%,18px);aspect-ratio:1;background:var(--lock);
-  --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' d='M7 11V8a5 5 0 0 1 10 0v3'/%3E%3Cpath fill-rule='evenodd' d='M6 10h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zm5 7v2h2v-2a2 2 0 1 0-2 0'/%3E%3C/svg%3E");
+  --icon:var(--tray-padlock);
   -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat
 }
 .tray .slot.locked:nth-child(6n+38)::after,.tray .slot.locked:nth-child(6n+41)::after{
   content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:3px;height:3px;
   background:var(--dot);border-radius:50%;box-shadow:8px 0 var(--dot),-8px 0 var(--dot)
+}
+
+/* Frosted tiles and release effects overlay the slots without moving hit areas. */
+.frost .slot.locked{
+  background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);
+  border:1px solid var(--rim);box-shadow:inset 0 -2px var(--rim)
+}
+.frost .slot.locked::before,.frost .slot.locked::after{display:none}
+.frost .slot.locked:nth-child(6n+39)::before{
+  display:block;position:absolute;content:"";left:calc(100% + 1px);top:50%;
+  transform:translate(-50%,-50%);width:115%;height:100%;border-radius:12px;background:var(--cover);z-index:1
+}
+.frost .slot.locked:nth-child(6n+39)::after{display:block;z-index:2;width:84%;background:var(--lock)}
+@media(prefers-reduced-motion:no-preference){
+  .frost .slot[data-reveal]{overflow:visible}
+  .frost .slot[data-reveal]::before{
+    content:"";position:absolute;inset:-1px;border-radius:5px;pointer-events:none;
+    border:1px solid var(--rim);background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);
+    box-shadow:inset 0 -2px var(--rim);
+    animation:glassLift 245ms ease-out calc(85ms + var(--reveal-delay)) both
+  }
+  .frost .slot[data-reveal]:nth-child(6n+39)::after{
+    content:"";position:absolute;top:50%;left:calc(100% + 1px);width:84%;aspect-ratio:1;
+    z-index:3;pointer-events:none;background:var(--lock);
+    -webkit-mask:var(--tray-padlock) center/contain no-repeat;mask:var(--tray-padlock) center/contain no-repeat;
+    animation:lockLift 215ms ease-out both
+  }
+}
+@keyframes lockLift{
+  0%{transform:translate(-50%,-50%)}
+  36%{transform:translate(-50%,-70%) scale(1.18) rotate(-10deg);background:#fff}
+  100%{transform:translate(-50%,-132%) scale(.65) rotate(8deg);opacity:0;visibility:hidden}
+}
+@keyframes glassLift{
+  0%{transform:scale(1);opacity:1}
+  34%{transform:scale(1.05);background:#fff;box-shadow:0 0 7px #e5aaff99;opacity:.88}
+  100%{transform:translateY(-22%) scale(.72);opacity:0;visibility:hidden}
 }

@@ -173,9 +173,7 @@ function stopAuto(){
   autoPlan=null;
   route=[];
   autoState='idle';
-  STEP_MS=32;
-  FLIGHT_MS=235;
-  SLIDE_MS=180;
+  setMotionSpeed();
   autoUI();
   if(lastMotionAudit?.kind==='auto')updateAuditTooltip(lastMotionAudit)
 }
@@ -237,13 +235,11 @@ function autoTick(){
   setMsg('オートプレイ中');
   autoTimer=setTimeout(()=>{
     if(autoState!=='running'||autoPlan!==p)return;
-    let v=speed();
-    STEP_MS=32/v;
-    FLIGHT_MS=235/v;
-    SLIDE_MS=180/v;
+    const v=speed();
+    setMotionSpeed(v);
     autoInternal=true;
     let ok=false;
-    try{ok=performAuto(p)}catch(err){console.error('Auto move:',err)}finally{autoInternal=false;STEP_MS=32;FLIGHT_MS=235;SLIDE_MS=180}
+    try{ok=performAuto(p)}catch(err){console.error('Auto move:',err)}finally{autoInternal=false;setMotionSpeed()}
     if(!ok){
       route=[];
       sel=null;
