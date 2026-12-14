@@ -154,19 +154,32 @@ view.addEventListener('pointermove',e=>{
   }
 });
 
-// Correct small edge misses only onto legal destinations. Never redirect a tap
-// on a stone or an item, or infer a color for a multi-color selection.
+// Touch placement only. A direct hit wins. Keep board selection and deselection
+// available when tapping movable stones, even next to an open destination.
 function touchCell(i,x,y){
-  if(chooseMode||!sel||sel.multi||!target[i]||board[i]||target[i]===sel.color)return i;
+  if(!sel||chooseMode||powerMode||done)return i;
+  if(i!==null&&sel.source==='board'&&board[i]&&board[i]!==target[i])return i;
+  const colors=sel.multi?new Set(sel.ids.map(j=>tray[j])):null;
+  const accepts=j=>target[j]&&!board[j]&&(colors?colors.has(target[j]):target[j]===sel.color);
+  if(i!==null&&accepts(i))return i;
+
   const rect=cv.getBoundingClientRect(),w=rect.width/W,h=rect.height/H;
-  if(Math.min(w,h)>=32)return i;
-  let best=i,limit=Math.min(5,w*.32,h*.32);
-  for(const j of neighbors(i)){
-    if(board[j]||target[j]!==sel.color)continue;
-    const dx=Math.max(0,Math.abs(x-rect.left-(j%W+.5)*w)-w/2);
-    const dy=Math.max(0,Math.abs(y-rect.top-(Math.floor(j/W)+.5)*h)-h/2);
-    const distance=Math.hypot(dx,dy);
-    if(distance<limit){best=j;limit=distance}
+  if(!w||!h)return i;
+  const px=x-rect.left,py=y-rect.top;
+  // Measure from the cell edge in CSS pixels. Bound the reach on dense boards.
+  const radius=Math.min(16,2*w,2*h);
+  const left=Math.max(0,Math.floor((px-radius)/w));
+  const right=Math.min(W-1,Math.floor((px+radius)/w));
+  const top=Math.max(0,Math.floor((py-radius)/h));
+  const bottom=Math.min(H-1,Math.floor((py+radius)/h));
+  let best=i,nearest=Infinity;
+  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+    const j=idx(col,row);
+    if(!accepts(j))continue;
+    const dx=Math.abs(px-(col+.5)*w),dy=Math.abs(py-(row+.5)*h);
+    if(Math.hypot(Math.max(0,dx-w/2),Math.max(0,dy-h/2))>radius)continue;
+    const distance=dx*dx+dy*dy;
+    if(distance<nearest){best=j;nearest=distance}
   }
   return best;
 }
@@ -183,9 +196,10 @@ function endPointer(e,cancel=false){
     const v=view.getBoundingClientRect();
     if(e.clientX>=v.left&&e.clientX<v.right&&e.clientY>=v.top&&e.clientY<v.bottom){
       if(['line','area'].includes(chooseMode))chooseTargetPoint(q.x,q.y);
-      else if(q.x>=0&&q.x<W&&q.y>=0&&q.y<H){
-        const i=idx(q.x,q.y);
-        clickBoard(touch?touchCell(i,drag.x,drag.y):i);
+      else {
+        const i=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
+        const hit=touch?touchCell(i,drag.x,drag.y):i;
+        if(hit!==null)clickBoard(hit);
       }
     }
   }
