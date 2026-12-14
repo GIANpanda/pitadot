@@ -33,11 +33,11 @@ function integrity(){
 window.__cp27={
 integrity,
 inspect:()=>({board:board.slice(),tray:tray.slice(),target:target.slice(),sel:sel?{...sel}:null,mode:powerMode}),
-status:()=>({level:level+1,total:cells.length,correct:cells.filter(i=>board[i]===target[i]).length,tray:tray.filter(Boolean).length,moveCount:moves,done,pending:pending.size}),
+status:()=>({level:level+1,trayCapacity,total:cells.length,correct:cells.filter(i=>board[i]===target[i]).length,tray:tray.filter(Boolean).length,moveCount:moves,done,pending:pending.size}),
 setLevel:(k)=>configure(k),
 developerAll:()=>$('devAutoAll').click(),
 appendedStages:()=>LEVELS.length,
-solve:()=>solvePath(target,board,tray,W,H,TRAY_SIZE),
+solve:()=>solvePath(target,board,tray,W,H,trayCapacity),
 debugTray:()=>tray.filter(Boolean),
 debugSelection:()=>sel?{source:sel.source,color:sel.color,multi:!!sel.multi,count:sel.ids.length}:null,
 debugGlow:()=>({remaining:finalMissing(),active:needFinalGlow(),opacity:finalGlowOpacity()}),
@@ -59,7 +59,7 @@ startPower:(mode,color)=>startPower(mode,color),
 tapBoard:(i)=>clickBoard(i),
 tapTray:(i)=>clickTray(i),
 testSolve:()=>{
-  const path=solvePath(target,board,tray,W,H,TRAY_SIZE);
+  const path=solvePath(target,board,tray,W,H,trayCapacity);
   return {found:!!path,moves:path?.length??null}
 }
 };
@@ -121,7 +121,7 @@ function checkpoint(){
     progress.current=null;
     if(clearedLevels.size===LEVELS.length)progress.finishedCount=LEVELS.length;
   }else{
-    progress.current={key,board:board.slice(),tray:tray.slice(),moves};
+    progress.current={key,board:board.slice(),tray:tray.slice(),trayCapacity,moves};
   }
   writeProgress();
 }
@@ -265,6 +265,7 @@ function showStart(){
 $('home').onclick=showStart;
 $('close').onclick=showStart;
 $('restartGame').onclick=()=>{
+  if($('developer').hidden)return;
   $('developer').open=false;
   if(!confirm(tr('作品帳と進行をリセットしてstage01から始めますか？','Reset the album and progress and restart at stage01?')))return;
   stopDevAll();
@@ -364,13 +365,50 @@ $('mute').onclick=()=>{
 $('vibration').onchange=e=>{prefs.vibration=e.target.checked;storePrefs();vibrateOnce(22)};
 $('language').onchange=e=>{prefs.language=e.target.value;applyPreferences();storePrefs()};
 for(const btn of $('themes').children)btn.onclick=()=>{prefs.theme=btn.dataset.mode;applyPreferences();storePrefs()};
-$('gameGear').onclick=$('startGear').onclick=()=>{
+let gearCount=0,gearTimer=0,gearSource=null,noticeTimer=0;
+function cancelGearSequence(){
+  clearTimeout(gearTimer);
+  gearSource=null;
+  gearCount=0;
+}
+function openSettings(){
   $('developer').open=false;
   clearTimeout(autoTimer);
   clearTimeout(powerTimer);
   if(autoPlan){route=[];autoPlan=null}
   $('settings').showModal();
-};
+}
+function gearTap(event){
+  const source=event?.currentTarget;
+  if(!source||event.detail===0||!$('developer').hidden){
+    cancelGearSequence();
+    openSettings();
+    return;
+  }
+  if(source!==gearSource)cancelGearSequence();
+  gearSource=source;
+  clearTimeout(gearTimer);
+  if(++gearCount===5){
+    cancelGearSequence();
+    $('developer').hidden=false;
+    const notice=$('devNotice');
+    notice.textContent=tr('開発者モードを開放しました','Developer mode unlocked');
+    notice.hidden=false;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>notice.hidden=true,2000);
+    return;
+  }
+  gearTimer=setTimeout(()=>{
+    const single=gearCount===1;
+    cancelGearSequence();
+    if(single)openSettings();
+  },420);
+}
+$('gameGear').onclick=$('startGear').onclick=gearTap;
+document.addEventListener('pointerdown',e=>{
+  if(gearSource&&!gearSource.contains(e.target))cancelGearSequence();
+},true);
+window.addEventListener('blur',cancelGearSequence);
 $('dismiss').onclick=()=>$('settings').close();
 $('settings').onclick=e=>{
   if(e.target!==$('settings'))return;

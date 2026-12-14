@@ -237,6 +237,7 @@ document.addEventListener('pointerup',e=>{
 new ResizeObserver(()=>{if(cells.length)applyZoom()}).observe(view);
 // Sequential progression: stage buttons are intentionally absent.
 $('devAutoAll').onclick=()=>{
+  if($('developer').hidden)return;
   $('developer').open=false;
   if(devAllRunning){stopDevAll();sel=null;render();return}
   if($('splash')&&!$('splash').hidden)return;

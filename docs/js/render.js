@@ -182,18 +182,24 @@ const slotColors=[];
 
 function paint(){
   draw(ctx);
+  paintTray();
+}
+
+function paintTray(){
   const selected=sel?.source==='tray'?new Set(sel.ids):null;
   for(let i=0;i<TRAY_SIZE;i++){
     const c=tray[i],b=slots[i],j=b.firstElementChild;
-    const classes='slot'+(selected?.has(i)&&selectionVisible(i)?' selected':'')+
+    const locked=i>=trayCapacity;
+    if(b.disabled!==locked)b.disabled=locked;
+    const classes='slot'+(locked?' locked':'')+(selected?.has(i)&&selectionVisible(i)?' selected':'')+
     (chooseMode==='release'&&i%12===releaseColumn?' column-preview':'');
     if(b.className!==classes)b.className=classes;
     const hidden=!c||pending.has(key('tray',i));
     if(j.hidden!==hidden)j.hidden=hidden;
-    const color=c?C[c]:null;
+    const color=locked?'locked':c?C[c]:null;
     if(slotColors[i]===color)continue;
     slotColors[i]=color;
-    b.setAttribute('aria-label',(c?'宝石 ':'空き ')+(i+1));
+    b.setAttribute('aria-label',(locked?tr('未開放 ','Locked '):c?tr('宝石 ','Gem '):tr('空き ','Empty '))+(i+1));
     if(c)j.style.setProperty('--c',color);
   }
 }
@@ -233,6 +239,11 @@ function colorComplete(){
       }
       if(!fxFrame)fxFrame=requestAnimationFrame(tickSparkles)
     }
+  }
+  const expanded=capacityForColors(completedColors.size,cellsByColor.size);
+  if(expanded>trayCapacity){
+    trayCapacity=expanded;
+    paintTray();
   }
 }
 

@@ -136,6 +136,18 @@ function groupedScramble(){
   return best;
 }
 
+const TRAY_START=36;
+let trayCapacity=TRAY_START;
+function capacityForColors(count,total){
+  const steps=Math.max(1,total-1);
+  return TRAY_START+Math.floor((TRAY_SIZE-TRAY_START)*Math.min(count,steps)/steps);
+}
+function openTraySlots(){
+  const ids=[];
+  for(let i=0;i<trayCapacity;i++)if(!tray[i])ids.push(i);
+  return ids;
+}
+
 function fresh(redraw=true,snap=null){
   closePalette();
   stopAuto();
@@ -159,6 +171,9 @@ function fresh(redraw=true,snap=null){
     board=initial.slice();
     tray=Array(TRAY_SIZE).fill(null);
   }
+  // Keep all stones usable in saves created with the former full-size tray.
+  const previous=restored&&Number.isInteger(snap.trayCapacity)?snap.trayCapacity:0;
+  trayCapacity=Math.min(TRAY_SIZE,Math.max(TRAY_START,previous,tray.filter(Boolean).length));
   done=false;
   hideModal();
   setMsg('');
@@ -239,8 +254,8 @@ function transfer(dest,ids){
   const chosenCheck=eligible.slice(0,k);
   const available=source==='board'?board:tray;
   const validSource=chosenCheck.every(i=>Number.isInteger(i)&&i>=0&&i<available.length&&available[i]===color);
-  const validDestination=ids.slice(0,k).every((i,j)=>Number.isInteger(i)&&i>=0&&i<(dest==='board'?board.length:TRAY_SIZE)&&(!ids.slice(0,j).includes(i))&&(dest==='board'?target[i]===color&&board[i]===null:tray[i]===null));
-  const capacityOK=dest!=='tray'||tray.filter(Boolean).length+k<=TRAY_SIZE;
+  const validDestination=ids.slice(0,k).every((i,j)=>Number.isInteger(i)&&i>=0&&i<(dest==='board'?board.length:trayCapacity)&&(!ids.slice(0,j).includes(i))&&(dest==='board'?target[i]===color&&board[i]===null:tray[i]===null));
+  const capacityOK=dest!=='tray'||tray.filter(Boolean).length+k<=trayCapacity;
   if(!validSource||!validDestination||!capacityOK){sel=null;setMsg('移動状態を確認してください');render();return false}
   unlockSound();
   const now=performance.now(),
@@ -304,10 +319,11 @@ function clickBoard(i){
 }
 
 function clickTray(i){
+  if(i>=trayCapacity)return;
   if((autoState==='running'&&!autoInternal)||powerMode)return;
   if(done)return;
   if(!tray[i]&&sel?.source==='board'){
-    let ids=tray.map((v,j)=>v===null?j:-1).filter(j=>j>=0);
+    const ids=openTraySlots();
     transfer('tray',ids);
     return
   }

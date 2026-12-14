@@ -526,3 +526,15 @@ html.dark .art-card:disabled{color:#c9aeda}
   .game>.tray{align-self:center}
   .game>header{width:min(100%,780px);align-self:center}
 }
+
+#developer[hidden],#devNotice[hidden]{display:none!important}
+#startGear,#gameGear{touch-action:manipulation}
+#devNotice{position:fixed;top:max(68px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:#312044;color:white;font:600 14px system-ui;padding:12px 18px;border-radius:20px;white-space:nowrap}
+
+.tray .slot.locked{opacity:1;background:#806e9421;border:1px dashed #88759866;box-shadow:none;cursor:default}
+.tray .slot.locked::after{content:"";position:absolute;inset:41%;background:#78678b66;border-radius:50%}
+html.dark .tray .slot.locked{background:#231b3344;border-color:#ceb4ec40}
+html.dark .slot.locked::after{background:#dec2ff66}
+@media(prefers-reduced-motion:no-preference){
+  .tray .slot{transition:background-color .22s,box-shadow .22s,border-color .22s}
+}

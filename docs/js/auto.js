@@ -1,7 +1,7 @@
 'use strict';
 // Compare complete legal solution paths; retain the shortest among the tested strategies.
 
-function solvePath(target,board,tray,W,H,capacity=72){
+function solvePath(target,board,tray,W,H,capacity=trayCapacity){
   const active=target.map((c,i)=>c?i:-1).filter(i=>i>=0), adj=target.map((_,i)=>{
     let a=[],x=i%W,y=i/W|0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)a.push((y+dy)*W+x+dx);
@@ -181,7 +181,7 @@ function stopAuto(){
 }
 
 function chooseAuto(){
-  if(!route.length)route=solvePath(target,board,tray,W,H,TRAY_SIZE)||[];
+  if(!route.length)route=solvePath(target,board,tray,W,H,trayCapacity)||[];
   return route.shift()||null
 }
 
@@ -201,7 +201,7 @@ function performAuto(p){
   const perAction=p.to==='tray'?Math.min(16,remainingMotion):Math.min(devAllRunning?48:remainingRepairs,remainingMotion);
   sel.ids=sel.ids.slice(0,Math.max(0,perAction));
   if(!sel.ids.length)return false;
-  const ids=p.to==='board'?destinations(p.j,p.color):tray.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  const ids=p.to==='board'?destinations(p.j,p.color):openTraySlots();
   const before=sel.ids.length,k=Math.min(before,ids.length);
   const correctBefore=cells.filter(i=>board[i]===target[i]).length;
   const ok=transfer(p.to,ids)===true;

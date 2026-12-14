@@ -143,7 +143,7 @@ function startPower(mode,color=null){
   closePalette();
   sel=null;
   unlockSound();
-  if(mode==='magnet'&&!tray.includes(null)){setMsg('トレーが満杯です');return false}
+  if(mode==='magnet'&&!openTraySlots().length){setMsg('トレーが満杯です');return false}
   if(mode==='release'&&!canRelease()){setMsg('トレーに今すぐ置ける石がありません');return false}
   if(stock[mode]!==undefined)stock[mode]--;
   powerMode=mode;
@@ -200,7 +200,7 @@ function powerMagnetStep(c){
   if(powerMoved>=MAGNET_STONE_LIMIT)return false;
   const i=cells.find(i=>board[i]===c&&board[i]!==target[i]);
   if(i===undefined)return false;
-  const open=tray.map((v,j)=>v===null?j:-1).filter(j=>j>=0);
+  const open=openTraySlots();
   if(!open.length)return false;
   sel={source:'board',ids:cluster(i).slice(0,MAGNET_STONE_LIMIT-powerMoved),color:c};
   const amount=Math.min(sel.ids.length,open.length);
