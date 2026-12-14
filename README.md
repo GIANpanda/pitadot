@@ -1,109 +1,80 @@
 # ぴたどっと / PitaDot v1.0
 
-スマホ・PC対応のドット絵石並べパズル。ゲーム本体はv1.0を維持し、**手動実行のGitHub Actions**でGoogle Driveの透過PNGをステージとして取り込みます。Google Driveは常時監視しません。
+同じ色の石をまとめて動かし、トレーを使いながらドット絵を完成させるパズルです。
 
-**現状：** `docs/index.html` に既存の仮10ステージを収録。正式なPNGを最初に取り込むと、仮ステージはまとめて置き換わります。
+[ゲームを開く](https://gianpanda.github.io/pitadot/) · [ステージを取り込む](https://github.com/GIANpanda/pitadot/actions/workflows/import_stages.yml) · [Google Cloud 連携の設定](SETUP_WIF.md)
 
-## GitHubリポジトリを作るとき
+## 遊び方と保存
 
-- Repository name: **`pitadot`**
-- Description: `ぴたどっと｜ドット絵パズルゲーム・ステージ自動取込` 
-- Branch: **`main`**
-- Visibility: 公開してよいコードならPublic。Privateの場合はGitHub Pagesの利用条件を事前確認。
-- README / .gitignore: このパックに含まれるので、GitHubの作成画面では追加しなくてOK。
-- License: 未定のため、このパックでは付けていません。公開しても自動で再利用許可にはなりません。
+- 石を選んでトレーに移し、同じ色の空きマスに戻します。盤面の拡大縮小にはピンチまたはホイールを使えます。
+- スタート画面の作品帳からクリアした絵を確認し、再挑戦できます。全クリア後にステージが追加されると、新着から遊べます。
+- スタート画面とプレイ中の歯車で効果音、振動、テーマ、言語を変更できます。振動は対応端末・ブラウザで使えます。
+- 途中の盤面、クリア履歴、設定は同じブラウザの localStorage に保存します。端末間の同期はありません。サイトデータを消すと記録も消えます。
 
-## 初回セットアップ
+## ローカルで起動する
 
-1. 空のリポジトリを作り、このZIPの**中身**（`.github` など隠しフォルダを含む）をルートへアップロード。
-2. **Settings → Pages → Build and deployment → Source → GitHub Actions** を選択。
-3. Actionsの **「ぴたどっと / 公開とDrive手動取り込み」** を使い、`publish_only` で初回公開（通常はmainへのpushでも公開されます）。
-4. Google Cloud Consoleでプロジェクトを作成し、**Google Drive API**を有効化。サービスアカウントを作成し、JSON鍵を発行。
-5. Google Driveに専用の **入力用フォルダ** を作り、サービスアカウントのメールアドレスへ **編集者** として共有。組織ポリシー等で共有できない場合はOAuthによる別設計が必要です。
-6. **Settings → Secrets and variables → Actions → Repository secrets** に下の2つを登録。
+リポジトリのルートで実行し、[localhost:8000](http://localhost:8000/) を開きます。静的サイトのためビルドは不要です。
 
-| Secret | 値 |
-|---|---|
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | サービスアカウントのJSON鍵の全文（公開厳禁） |
-| `GOOGLE_DRIVE_FOLDER_ID` | Driveの専用フォルダのID（URLの `/folders/` より後ろ） |
-
-**重要：** JSON鍵はリポジトリのファイルとしてアップロードしないでください。GitHub Secretsにのみ保存してください。
-
-## 画像をアップロードして更新する
-
-1. 透過PNGをDriveの専用フォルダへ**何枚でも**入れる（元ファイル名は自由）。
-2. GitHub → **Actions → ぴたどっと / 公開とDrive手動取り込み → Run workflow**。
-3. `action = import_new` を選ぶ。最初は `dry_run = true` で検査だけ行い、問題なければ `false` で実行する。
-4. PNGの検査→ステージ割当→ブラウザで解答経路検査→**Drive上を`stage001.png`形式へリネーム**→GitHubに画像・管理データ保存→サイト公開。
-
-**定期実行（schedule）は設定していません。** GitHubで自分が実行したときだけDriveへアクセスします。通常のコード更新（push）ではサイト公開のみ行い、Driveは見ません。
-
-- 初回: 仮10ステージを、取り込んだPNGの全ステージで置換
-- 2回目以降: 新規ファイルを末尾へ追加
-- 既存Driveファイルを差し替え: 同じDriveファイルIDなら同じステージ番号で更新
-- ファイル名を変更: DriveのIDで追跡するため、番号は変わらない
-- ステージ全件の作り直し: `replace_all`（**既存公開ステージの再割当が起こるため要注意**。Driveフォルダを事前に整理してから）
-- `publish_only`: Drive処理なしで再公開
-- `dry_run=true`: 画像検査のみ、改名・ファイル保存・公開なし
-
-### PNG仕様
-
-| 内容 | ルール |
-|---|---|
-| 解像度 | 幅2〜128px・高さ2〜128px（原寸） |
-| 1px | ゲーム内の1マス |
-| 透明度0 | 固定背景（石は生成しない） |
-| 透明度255 | その色の動かせる石 |
-| 半透明 | 登録エラー（誤判定防止） |
-| 色 | 1ステージ最大62色（推奨4〜12色） |
-| 背景 | 初期値 `#EEF4FF`。`config/stage_settings.json` で番号別に指定可能 |
-
-**不透明な白**は白い石になります。透過にしたい余白はアルファ0で書き出してください。透明部分に固定の背景イラストを残す機能は今の形式にはありません。
-
-### 自動検証
-
-取り込みのたびに次を確認します。
-- PNG形式・縦横サイズ・アルファ・色数・重複画像・連番の整合性
-- Driveのリネーム権限
-- ブラウザの実際の `stages.json` 読込
-- ステージごとの石数の整合性・**自動解答ルートを生成できること**
-
-解答検査はブラウザの解答器による**経路生成検査**です。全石の飛行アニメーションを最後まで再生するテストや、数学的な最小手数の証明ではありません。
-
-> 注：Google DriveのリネームはPNGの静的検証とブラウザ解答経路検査の**後**に行います。GitHubへのpushや公開が後で失敗したときは、Driveの名前は変更済みのことがあります。その際は再実行でDrive IDと`stageNNN`を照合し、番号を再利用する設計です。
-
-## ディレクトリ
-
-```text
-pitadot/
-├─ .github/workflows/pages.yml      # 手動取込／GitHub Pages公開
-├─ docs/
-│  ├─ index.html                     # ゲーム本体 v1.0
-│  ├─ stages.json                    # 初回取込時に生成
-│  └─ stages/stageNNN.png            # 取込画像
-├─ config/stage_settings.json        # 背景色の指定
-├─ data/stage_registry.json          # Drive IDと連番の対応表
-├─ scripts/import_stages.py          # 画像検証・改名・登録
-├─ scripts/check_playability.py      # Chromiumで自動解答経路検査
-├─ tests/test_import_stages.py
-├─ requirements.txt
-└─ README.md
+```sh
+python -m http.server 8000 --directory docs --bind 127.0.0.1
 ```
 
-## ローカルテスト
+公開版は `main` の `/docs` を GitHub Pages で配信します。正式な盤面は [stages.json](docs/stages.json) と透過 PNG から読み込みます。HTML を直接開いた場合や読み込みに失敗した場合は仮の10面が表示されます。想定と違う盤面が出たら、開発者ツールで `window.PitadotStages.packId()` が `preview` になっていないか確認してください。
 
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-python -m http.server 8000 --directory docs
+## ファイルの役割
+
+| パス | 責務 |
+| --- | --- |
+| `docs/index.html` | 画面の構造、SVG、読み込み順 |
+| `docs/css/game.css`、`docs/assets/icon.png` | レイアウト、テーマ、サイトとホーム画面用のアイコン |
+| `docs/js/stages.js`、`preview.js` | PNG の解析、ステージ検証、必要時の仮ステージ読み込み |
+| `docs/js/board.js` | 盤面生成、石の選択と移動、トレー |
+| `docs/js/render.js` | Canvas 描画、飛行・着地・完成演出、効果音 |
+| `docs/js/controls.js` | タッチ、マウス、ズーム、画面操作 |
+| `docs/js/auto.js`、`items.js` | 解答経路、オート、アイテム |
+| `docs/js/app.js` | 起動、進捗保存、作品帳、設定、検証用 API |
+| `docs/stages.json`、`docs/stages/` | 取り込みで生成する公開データ |
+| `config/stage_settings.json` | 背景色の既定値と番号別指定 |
+| `data/stage_registry.json` | Drive ファイル ID、番号、画像ハッシュの対応表 |
+| `.github/workflows/import_stages.yml` | 手動取り込みの実行順と権限 |
+| `scripts/`、`tests/` | 取り込み処理、ブラウザ検証、回帰テスト |
+
+JS は状態を共有する通常のスクリプトです。HTML の `defer` と記載順を維持し、最後に `app.js` で起動します。公開用の置換パックが正常に読めたときは `preview.js` を取得しません。
+
+## ステージの追加・修正
+
+1. 公開可能な透過 PNG を専用の Google Drive フォルダへ入れます。複数枚をまとめて登録できます。
+2. **既存の絵を直す場合**は Drive の対象ファイルの「版を管理」から新版をアップロードし、ファイル ID を維持します。削除して新規に置くと ID が変わります。
+3. Actions の **PitaDot - Drive stage import (manual)** で `main` を選び、`import_new` と `dry_run=true` で検査します。ログで予定件数と改名を確認します。
+4. `dry_run=false` で再実行します。PNG 検証と Chromium での解答経路確認後に Drive 上で `stage001.png` 形式へ改名し、画像・公開一覧・台帳をまとめてコミットします。改名後に push が失敗した場合は同じファイル ID のまま再実行してください。
+
+Drive へのアクセスは手動実行時のみです。認証には Workload Identity Federation を使います。設定は [SETUP_WIF.md](SETUP_WIF.md) を参照してください。
+
+**全件再登録の注意**　`replace_all` は番号を振り直し、登録済みパックの ID も変えます。以前の進捗とは別の保存先になるため、通常の追加・修正には `import_new` を使います。同一パック・同一ステージ ID で絵を差し替えた場合、クリア記録は引き継ぎ、内容の異なる途中盤面は復元しません。
+
+### PNG の仕様
+
+- 幅・高さは各 2〜128 px、1 px が1マス、最大62色です。
+- アルファ 0 は盤面外、255 は石です。不透明な白も石になります。半透明と重複画像は登録できません。
+- 背景色は `#RRGGBB` 形式です。例として3面目を指定する場合は `background_by_stage` に `"3": "#EEF4FF"` を設定します。
+
+## 検証
+
+Python 3.12 の仮想環境で以下を実行します。通常のテストに Drive の認証は不要です。
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m playwright install chromium
+python scripts/check_playability.py
 ```
 
-`http://localhost:8000` をブラウザで開きます。ローカルでPNGを試す場合は `docs/stages.json` と `docs/stages/` に追加してください。
+- `tests/test_import_stages.py` は透過、重複、連番、差し替え、変更のない画像の再取得防止を確認します。
+- `tests/test_site.py` は HTML の参照先、PNG と台帳のハッシュ、公開一覧の対応を確認します。
+- `scripts/check_playability.py` は実際の公開ファイルをローカル配信し、開始操作、全ステージの石数と解答経路の生成を確認します。最小手数の証明やアニメーションの目視検査は含みません。
 
-## 公開に関する注意
+## 性能を調べるとき
 
-- GitHub Pages上に配置したステージ画像は、プレイヤーから取得可能な**公開データ**です。
-- 使用する素材の権利を確認し、公開できない画像は取り込まないでください。
-- サービスアカウントに共有するのは**専用の画像フォルダのみ**にしてください。
-- Driveの編集を許可する認証は必須です。GitHub Actionsへの外部API接続は認証設定が終わるまで動きません。
-- 本パックはユーザーのGitHubにまだアップロードしておらず、GitHub上での実稼働は未検証です。
+同じ端末・同じ面・同じ倍率で、起動、プレイ開始、石の移動を分けて計測してください。Network で初回と再訪時の転送量を確認し、Performance で盤面生成と描画を確認できます。初期配置には乱数を使うため複数回の比較を推奨します。
+
+盤面生成時に色別のマス一覧と隣接情報を作り、配置候補の探索で再利用します。トレーは表示が変わった箇所だけ更新します。描画を変更したときは実機でピンチ操作、連続投入、最後の石の着地、クリア後の再読み込みも確認してください。

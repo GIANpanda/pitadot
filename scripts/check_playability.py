@@ -35,6 +35,7 @@ def main() -> None:
             browser = pw.chromium.launch(**launch_args)
             page = browser.new_page(viewport={"width": 390, "height": 760})
             page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
             page.goto(f"http://127.0.0.1:{server.server_port}/", wait_until="domcontentloaded")
             page.locator("#splashStart").wait_for(state="attached")
             page.wait_for_function("!document.getElementById('splashStart').disabled", timeout=30000)
@@ -44,6 +45,13 @@ def main() -> None:
             loaded = page.evaluate("window.PitadotStages.count()")
             if loaded != total:
                 raise RuntimeError(f"Loaded {loaded} stages but pack declares {total}")
+            if pack.get("mode") == "replace" and page.evaluate(
+                "performance.getEntriesByType('resource').some(e => e.name.endsWith('/js/preview.js'))"
+            ):
+                raise RuntimeError("Preview data downloaded for a replacement pack")
+            page.locator("#splashStart").click()
+            if not page.evaluate("window.__cp27.integrity().ok"):
+                raise RuntimeError("Invalid board after starting the game")
             for index in range(total):
                 page.evaluate("i => window.__cp27.setLevel(i)", index)
                 audit = page.evaluate("window.__cp27.integrity()")
