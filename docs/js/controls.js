@@ -117,7 +117,29 @@ function setPowerHover(clientX,clientY){
   hoverCell=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
   requestPaint();
 }
-view.addEventListener('pointerdown',e=>{
+function targetingItem(){
+  return chooseMode==='line'||chooseMode==='area';
+}
+
+function itemPoint(x,y){
+  const hit=document.elementFromPoint(x,y);
+  if(!hit||hit.closest('button,.item-bar,.item-palette,.tray,nav,header,dialog,#modal.show,#splash:not([hidden]),#developer'))return null;
+  const rect=view.getBoundingClientRect(),boardRect=cv.getBoundingClientRect();
+  const margin=chooseMode==='area'?2:1;
+  const mx=margin*boardRect.width/W,my=margin*boardRect.height/H;
+  if(x<rect.left-mx||x>=rect.right+mx||y<rect.top-my||y>=rect.bottom+my)return null;
+  const q=positionToCell(x,y);
+  return q.x>=-margin&&q.x<W+margin&&q.y>=-margin&&q.y<H+margin?q:null;
+}
+
+function clearItemPreview(){
+  if(hoverPoint===null&&hoverCell===null)return;
+  hoverPoint=null;
+  hoverCell=null;
+  requestPaint();
+}
+
+function beginPointer(e){
   if(e.target===$('zoomExit'))return;
   setPowerHover(e.clientX,e.clientY);
   if(e.pointerType==='mouse'&&e.button!==0&&e.button!==1&&e.button!==2)return;
@@ -126,13 +148,15 @@ view.addEventListener('pointerdown',e=>{
   view.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===1){
-    drag={x:e.clientX,y:e.clientY,px:panX,py:panY,button:e.button};
+    drag={x:e.clientX,y:e.clientY,px:panX,py:panY,button:e.button,item:targetingItem()&&e.button===0&&!spaceHeld?chooseMode:null};
     gesture=e.button!==0||spaceHeld
   }else{gesture=true;drag=null}
   if(gesture)view.classList.add('dragging');
-});
+}
+view.addEventListener('pointerdown',beginPointer);
 view.addEventListener('pointermove',e=>{
-  setPowerHover(e.clientX,e.clientY);
+  if(targetingItem()&&!itemPoint(e.clientX,e.clientY))clearItemPreview();
+  else setPowerHover(e.clientX,e.clientY);
   if(!pointers.has(e.pointerId))return;
   const old=pointers.size===2?pointerPair():null;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -142,7 +166,7 @@ view.addEventListener('pointermove',e=>{
     gesture=true;
     view.classList.add('dragging')
   }
-  else if(pointers.size===1&&drag){
+  else if(pointers.size===1&&drag&&!drag.item){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(dx,dy)>(e.pointerType==='touch'?10:5)||gesture){
       gesture=true;
@@ -189,18 +213,22 @@ function endPointer(e,cancel=false){
   const touch=e.pointerType==='touch';
   const tap=!cancel&&!gesture&&pointers.size===1&&drag?.button===0&&
     Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=(touch?10:5);
+  const item=drag?.item;
   pointers.delete(e.pointerId);
-  if(tap){
+  if(item){
+    if(!cancel&&!gesture&&item===chooseMode&&!pointers.size){
+      const point=itemPoint(e.clientX,e.clientY);
+      if(point)chooseTargetPoint(point.x,point.y);
+    }
+    clearItemPreview();
+  }else if(tap&&!targetingItem()){
     // Use contact position for touch taps to avoid jumping cells as the finger lifts.
     const q=touch?positionToCell(drag.x,drag.y):positionToCell(e.clientX,e.clientY);
     const v=view.getBoundingClientRect();
     if(e.clientX>=v.left&&e.clientX<v.right&&e.clientY>=v.top&&e.clientY<v.bottom){
-      if(['line','area'].includes(chooseMode))chooseTargetPoint(q.x,q.y);
-      else {
-        const i=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
-        const hit=touch?touchCell(i,drag.x,drag.y):i;
-        if(hit!==null)clickBoard(hit);
-      }
+      const i=q.x>=0&&q.x<W&&q.y>=0&&q.y<H?idx(q.x,q.y):null;
+      const hit=touch?touchCell(i,drag.x,drag.y):i;
+      if(hit!==null)clickBoard(hit);
     }
   }
   if(pointers.size===1){
@@ -218,21 +246,15 @@ view.addEventListener('pointercancel',e=>endPointer(e,true));
 view.addEventListener('lostpointercapture',e=>endPointer(e,true));
 document.addEventListener('selectstart', event => event.preventDefault());
 document.addEventListener('contextmenu', event => event.preventDefault());
-// Enable area effects in a narrow, immediately adjacent band outside the
-// normal board viewport (without stealing touches from the tool bar/tray).
-document.addEventListener('pointermove',e=>{
-  if($('settings').open||!['line','area'].includes(chooseMode)||view.contains(e.target))return;
-  const r=view.getBoundingClientRect(),v=positionToCell(e.clientX,e.clientY);
-  const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
-  if(e.clientX>=r.left-margin&&e.clientX<r.right+margin&&e.clientY>=r.top-margin&&e.clientY<r.bottom+margin)setPowerHover(e.clientX,e.clientY);
-  else if(hoverPoint){hoverPoint=null;hoverCell=null;requestPaint()}
+// Start near the board edge through the same capture and release path.
+document.addEventListener('pointerdown',e=>{
+  if(!targetingItem()||view.contains(e.target)||e.button!==0)return;
+  if(itemPoint(e.clientX,e.clientY))beginPointer(e);
 });
-document.addEventListener('pointerup',e=>{
-  if($('settings').open||!['line','area'].includes(chooseMode)||view.contains(e.target))return;
-  if(e.target.closest('button,.item-bar,.item-palette,.tray,nav,header'))return;
-  const r=view.getBoundingClientRect(),q=positionToCell(e.clientX,e.clientY);
-  const margin=(chooseMode==='area'?2:1)*(cv.getBoundingClientRect().width/W);
-  if(e.clientX>=r.left-margin&&e.clientX<r.right+margin&&e.clientY>=r.top-margin&&e.clientY<r.bottom+margin)chooseTargetPoint(q.x,q.y);
+document.addEventListener('pointermove',e=>{
+  if(!targetingItem()||view.contains(e.target))return;
+  if(itemPoint(e.clientX,e.clientY))setPowerHover(e.clientX,e.clientY);
+  else clearItemPreview();
 });
 new ResizeObserver(()=>{if(cells.length)applyZoom()}).observe(view);
 // Sequential progression: stage buttons are intentionally absent.
