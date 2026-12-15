@@ -71,6 +71,34 @@
       "color_count": 12,
       "stones": 1084,
       "bg": "#EEF4FF"
+    },
+    {
+      "drive_id": "1nyEulZOkHY3EexGjqkYFJgq7D0iE3rm0",
+      "number": 6,
+      "original_name": "dot_28x26_20261215_123759_743_00.png",
+      "filename": "stage006.png",
+      "sha256": "f642c7d1b209a361dd5afead6b8b032cf8268995d76f53bd4b5492df3a44bab0",
+      "pixel_sha256": "2c7e430db448ba9e4c00b01ba602f244aa4444741914bcaebb05df68c8f186b5",
+      "drive_md5": "293aa032c755ea70a78cc66190b1e4c5",
+      "width": 28,
+      "height": 26,
+      "color_count": 7,
+      "stones": 394,
+      "bg": "#EEF4FF"
+    },
+    {
+      "drive_id": "1IY_VmctNjuWXNTCn06EkJFqv1463Z20r",
+      "number": 7,
+      "original_name": "dot_36x36_20261215_131046_772_00.png",
+      "filename": "stage007.png",
+      "sha256": "141030e0afa2cdd936970b8bcc5bb1e648240bde53b678adcc434c65e3d8ac03",
+      "pixel_sha256": "2824d594f7a31c812f80fde9f9a96ba92d9a1e777218d6ff71f3533d422ff70b",
+      "drive_md5": "0dd0b0df101be2d308fb8acec7095615",
+      "width": 36,
+      "height": 36,
+      "color_count": 11,
+      "stones": 1296,
+      "bg": "#EEF4FF"
     }
   ]
 }

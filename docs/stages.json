@@ -27,6 +27,16 @@
       "id": "stage005",
       "image": "stages/stage005.png?v=cf67de665d5a",
       "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage006",
+      "image": "stages/stage006.png?v=f642c7d1b209",
+      "bg": "#EEF4FF"
+    },
+    {
+      "id": "stage007",
+      "image": "stages/stage007.png?v=141030e0afa2",
+      "bg": "#EEF4FF"
     }
   ]
 }
