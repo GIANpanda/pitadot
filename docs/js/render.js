@@ -133,7 +133,6 @@ function draw(g,preview=false){
     g.setTransform(scale,0,0,scale,0,0);
     g.clearRect(0,0,W*S,H*S);
   }
-  const now=performance.now();
   const cellWidth=baseW*zoom/W, cellHeight=baseH*zoom/H;
   const left=-panX/cellWidth-1,top=-panY/cellHeight-1,right=(view.clientWidth-panX)/cellWidth+1,bottom=(view.clientHeight-panY)/cellHeight+1;
   // Cells are sorted by row. Skip offscreen rows entirely at higher zoom.
@@ -153,7 +152,7 @@ function draw(g,preview=false){
     g.strokeRect(x+.8,y+.8,S-1.6,S-1.6);
     if(c&&(preview||!pending.has(key('board',i)))){
       drawBoardGem(g,x,y,c,c===t,selected?.has(i)&&selectionVisible(i),scale,palette[c]);
-      if(!preview&&c===t&&completionWaves.has(c))drawCompletionRim(g,i,x,y,completionWaves.get(c),now);
+      if(!preview&&c===t&&completionWaves.has(c))drawCompletionRim(g,i,x,y,completionWaves.get(c));
     }else{
       g.fillStyle=palette[t];
       g.fillRect(x+3,y+3,S-6,S-6);
@@ -238,7 +237,7 @@ function colorComplete(){
     if(!complete){completedColors.delete(c);continue}
     if(completedColors.has(c)||matches.some(i=>pending.has(key('board',i))))continue;
     completedColors.add(c);
-    if(trayInitialized&&!gentleMotion.matches){
+    if(trayInitialized){
       const origin=lastLandings.get(c)?.i??matches[0];
       const distances=new Map();
       let farthest=0;
@@ -248,8 +247,10 @@ function colorComplete(){
         farthest=Math.max(farthest,distance);
       }
       const step=farthest?Math.min(48,WAVE_TRAVEL/farthest):0;
-      const start=performance.now();
-      completionWaves.set(c,{start,step,distances,end:start+farthest*step+RIM_DURATION});
+      completionWaves.set(c,{
+        step,distances,duration:farthest*step+RIM_DURATION,
+        elapsed:0,lastFrame:performance.now()
+      });
       if(!fxFrame)fxFrame=requestAnimationFrame(tickCompletionEffects);
     }
   }
@@ -258,7 +259,7 @@ function colorComplete(){
     const previous=trayCapacity;
     trayCapacity=expanded;
     paintTray();
-    if(trayInitialized&&!gentleMotion.matches){
+    if(trayInitialized){
       for(let i=previous;i<expanded;i++){
         slots[i].style.setProperty('--reveal-delay',(WAVE_TRAVEL-85+((i-previous)%TRAY_STEP)*28)+'ms');
         slots[i].setAttribute('data-reveal','');
@@ -270,7 +271,12 @@ function colorComplete(){
 
 function tickCompletionEffects(now){
   fxFrame=0;
-  for(const [color,effect] of completionWaves)if(now>=effect.end)completionWaves.delete(color);
+  for(const [color,effect] of completionWaves){
+    // A slow frame should not jump over the whole light pulse.
+    effect.elapsed+=Math.max(0,Math.min(50,now-effect.lastFrame));
+    effect.lastFrame=now;
+    if(effect.elapsed>=effect.duration)completionWaves.delete(color);
+  }
   draw(ctx);
   if(completionWaves.size||needFinalGlow())fxFrame=requestAnimationFrame(tickCompletionEffects)
 }
@@ -313,13 +319,13 @@ function drawPowerPreview(g){
   g.restore();
 }
 
-function drawCompletionRim(g,i,x,y,effect,now){
-  const t=(now-effect.start-effect.distances.get(i)*effect.step)/RIM_DURATION;
+function drawCompletionRim(g,i,x,y,effect){
+  const t=(effect.elapsed-effect.distances.get(i)*effect.step)/RIM_DURATION;
   if(!(t>0&&t<1))return;
   const low=1.5,high=S-low,cut=S*.23;
   g.save();
   g.translate(x,y);
-  g.globalAlpha=Math.sin(Math.PI*t);
+  g.globalAlpha=Math.sin(Math.PI*t)*(gentleMotion.matches ? .8 : 1);
   g.beginPath();
   g.moveTo(cut,low);g.lineTo(S-cut,low);g.lineTo(high,cut);g.lineTo(high,S-cut);
   g.lineTo(S-cut,high);g.lineTo(cut,high);g.lineTo(low,S-cut);g.lineTo(low,cut);

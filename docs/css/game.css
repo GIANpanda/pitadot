@@ -563,20 +563,27 @@ html.dark .tray{--cover:#382648;--rim:#62477d;--lock:#d5b5f6;--line:#ffffff23;--
   transform:translate(-50%,-50%);width:115%;height:100%;border-radius:12px;background:var(--cover);z-index:1
 }
 .frost .slot.locked:nth-child(6n+39)::after{display:block;z-index:2;width:84%;background:var(--lock)}
+.frost .slot[data-reveal]{overflow:visible}
+.frost .slot[data-reveal]::before{
+  content:"";position:absolute;inset:-1px;border-radius:5px;pointer-events:none;
+  border:1px solid var(--rim);background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);
+  box-shadow:inset 0 -2px var(--rim);
+  animation:revealFade 245ms ease-out calc(85ms + var(--reveal-delay)) both
+}
+.frost .slot[data-reveal]:nth-child(6n+39)::after{
+  content:"";position:absolute;top:50%;left:calc(100% + 1px);width:84%;aspect-ratio:1;
+  z-index:3;pointer-events:none;background:var(--lock);
+  -webkit-mask:var(--tray-padlock) center/contain no-repeat;mask:var(--tray-padlock) center/contain no-repeat;
+  transform:translate(-50%,-50%);
+  animation:revealFade 215ms ease-out both
+}
 @media(prefers-reduced-motion:no-preference){
-  .frost .slot[data-reveal]{overflow:visible}
-  .frost .slot[data-reveal]::before{
-    content:"";position:absolute;inset:-1px;border-radius:5px;pointer-events:none;
-    border:1px solid var(--rim);background:linear-gradient(140deg,var(--line),transparent 65%),var(--cover);
-    box-shadow:inset 0 -2px var(--rim);
-    animation:glassLift 245ms ease-out calc(85ms + var(--reveal-delay)) both
-  }
-  .frost .slot[data-reveal]:nth-child(6n+39)::after{
-    content:"";position:absolute;top:50%;left:calc(100% + 1px);width:84%;aspect-ratio:1;
-    z-index:3;pointer-events:none;background:var(--lock);
-    -webkit-mask:var(--tray-padlock) center/contain no-repeat;mask:var(--tray-padlock) center/contain no-repeat;
-    animation:lockLift 215ms ease-out both
-  }
+  .frost .slot[data-reveal]::before{animation-name:glassLift}
+  .frost .slot[data-reveal]:nth-child(6n+39)::after{animation-name:lockLift}
+}
+@keyframes revealFade{
+  from{opacity:1}
+  to{opacity:0;visibility:hidden}
 }
 @keyframes lockLift{
   0%{transform:translate(-50%,-50%)}
